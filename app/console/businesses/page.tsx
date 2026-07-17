@@ -157,8 +157,8 @@ export default function BusinessesPage() {
                   </div>
                 </div>
                 <StatutBadge value={b.cycleVie} />
-                <ButtonLink href="/console/api-key" size="sm">
-                  Gérer la clé API →
+                <ButtonLink href={`/console/businesses/${b.id}`} size="sm">
+                  Gérer →
                 </ButtonLink>
               </div>
             ))}

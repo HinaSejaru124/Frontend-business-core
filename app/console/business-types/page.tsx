@@ -162,8 +162,6 @@ export default function BusinessTypesPage() {
 function NouveauTypeForm({ onSuccess }: { onSuccess: () => void }) {
   const [code, setCode] = useState("");
   const [nom, setNom] = useState("");
-  const [domainCode, setDomainCode] = useState("");
-  const [domainNom, setDomainNom] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -172,11 +170,13 @@ function NouveauTypeForm({ onSuccess }: { onSuccess: () => void }) {
     setErreur(null);
     setSubmitting(true);
     try {
-      await createBusinessType(code.trim(), nom.trim(), domainCode.trim() || undefined, domainNom.trim() || undefined);
+      // domainCode/domainNom volontairement non exposés ici : les renseigner déclenche un appel
+      // kernel en direct (résolution/création du BusinessDomain) dont la latence a déjà bloqué le
+      // serveur entier lors d'un test. Cette route reste disponible via l'API/Swagger pour un usage
+      // avancé, mais pas depuis ce formulaire tant que la latence kernel n'est pas fiabilisée.
+      await createBusinessType(code.trim(), nom.trim());
       setCode("");
       setNom("");
-      setDomainCode("");
-      setDomainNom("");
       onSuccess();
     } catch (err) {
       setErreur(err instanceof ApiError ? err.detail || err.title : "Création impossible.");
@@ -203,22 +203,6 @@ function NouveauTypeForm({ onSuccess }: { onSuccess: () => void }) {
           value={nom}
           onChange={(e) => setNom(e.target.value)}
           required
-        />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          label="Code domaine kernel (optionnel)"
-          id="domainCode"
-          placeholder="ex. COMMERCE"
-          value={domainCode}
-          onChange={(e) => setDomainCode(e.target.value)}
-        />
-        <Field
-          label="Nom du domaine (optionnel)"
-          id="domainNom"
-          placeholder="ex. Commerce"
-          value={domainNom}
-          onChange={(e) => setDomainNom(e.target.value)}
         />
       </div>
       {erreur && <Banner variant="error">{erreur}</Banner>}

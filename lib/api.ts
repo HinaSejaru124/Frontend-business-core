@@ -1,10 +1,13 @@
+
 /**
  * Client d'appel à l'API Business Core.
  * Base URL via NEXT_PUBLIC_API_BASE_URL. Auth = JWT kernel (login) rejoué en `Authorization: Bearer`.
  * Erreurs au format RFC 7807 (application/problem+json). AUCUN endpoint inventé — cf. lib/endpoints.ts.
  */
 
-export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080").replace(/\/+$/, "");
+// Défaut = 8081 (port réel du backend Business Core ; 8080 était l'ancien port, source de 404 quand
+// NEXT_PUBLIC_API_BASE_URL n'est pas chargé). .env.local le surcharge normalement.
+export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081").replace(/\/+$/, "");
 
 const TOKEN_KEY = "bc_access_token";
 const PRINCIPAL_KEY = "bc_principal";
@@ -397,6 +400,420 @@ export function defineConfigParam(
   );
 }
 
+// ─── Offres (brique 2) ──────────────────────────────────────────────────────
+
+export type FormePrix = "FIXE" | "GRATUIT" | "SUR_DEVIS";
+export type TypeCapacite = "STOCKABLE" | "PLANIFIABLE" | "RESERVABLE" | "RECURRENT";
+
+export const CATALOGUE_FORMES_PRIX: FormePrix[] = ["FIXE", "GRATUIT", "SUR_DEVIS"];
+export const TOUTES_CAPACITES: TypeCapacite[] = ["STOCKABLE", "PLANIFIABLE", "RESERVABLE", "RECURRENT"];
+/** Seule STOCKABLE est réellement supportée aujourd'hui — les 3 autres échouent en 422. */
+export const CAPACITES_SUPPORTEES: TypeCapacite[] = ["STOCKABLE"];
+
+export type Capacite = { id: string; type: TypeCapacite; active: boolean };
+
+export type Offre = {
+  id: string;
+  versionTypeId: string;
+  nom: string;
+  formePrix: FormePrix;
+  prix: number | null;
+  capacites: Capacite[];
+};
+
+export type OffreInput = {
+  nom: string;
+  formePrix: FormePrix;
+  prix: number | null;
+  capacites: TypeCapacite[];
+};
+
+function offresPath(typeId: string, numero: number): string {
+  return `/v1/business-types/${encodeURIComponent(typeId)}/versions/${numero}/offers`;
+}
+
+/** GET .../offers — offres déclarées sur la version. */
+export function listOffres(typeId: string, numero: number): Promise<Offre[]> {
+  return apiFetch<Offre[]>(offresPath(typeId, numero));
+}
+
+/** POST .../offers — déclare une offre. */
+export function createOffre(typeId: string, numero: number, input: OffreInput): Promise<Offre> {
+  return apiFetch<Offre>(offresPath(typeId, numero), { method: "POST", body: JSON.stringify(input) });
+}
+
+/** PUT .../offers/{offerId} — modifie une offre. */
+export function updateOffre(
+  typeId: string,
+  numero: number,
+  offerId: string,
+  input: OffreInput
+): Promise<Offre> {
+  return apiFetch<Offre>(`${offresPath(typeId, numero)}/${encodeURIComponent(offerId)}`, {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+/** DELETE .../offers/{offerId} — 409 si un produit kernel est déjà mappé sur l'offre. */
+export function deleteOffre(typeId: string, numero: number, offerId: string): Promise<void> {
+  return apiFetch<void>(`${offresPath(typeId, numero)}/${encodeURIComponent(offerId)}`, { method: "DELETE" });
+}
+
+// ─── Rôles métier (brique 3a) ───────────────────────────────────────────────
+
+export type CategorieActeur = "OPERATEUR" | "BENEFICIAIRE";
+
+export type RoleMetier = {
+  id: string;
+  versionTypeId: string;
+  code: string;
+  categorie: CategorieActeur;
+};
+
+function rolesPath(typeId: string, numero: number): string {
+  return `/v1/business-types/${encodeURIComponent(typeId)}/versions/${numero}/roles`;
+}
+
+/** GET .../roles — rôles métier déclarés sur la version. */
+export function listRoles(typeId: string, numero: number): Promise<RoleMetier[]> {
+  return apiFetch<RoleMetier[]>(rolesPath(typeId, numero));
+}
+
+/** POST .../roles — déclare un rôle (catégorie immuable après création). */
+export function createRole(
+  typeId: string,
+  numero: number,
+  code: string,
+  categorie: CategorieActeur
+): Promise<RoleMetier> {
+  return apiFetch<RoleMetier>(rolesPath(typeId, numero), {
+    method: "POST",
+    body: JSON.stringify({ code, categorie }),
+  });
+}
+
+/** PUT .../roles/{roleId} — ne modifie que le code ; la catégorie ne se change jamais. */
+export function updateRole(typeId: string, numero: number, roleId: string, code: string): Promise<RoleMetier> {
+  return apiFetch<RoleMetier>(`${rolesPath(typeId, numero)}/${encodeURIComponent(roleId)}`, {
+    method: "PUT",
+    body: JSON.stringify({ code }),
+  });
+}
+
+/** DELETE .../roles/{roleId} — 409 si des acteurs actifs référencent encore ce rôle. */
+export function deleteRole(typeId: string, numero: number, roleId: string): Promise<void> {
+  return apiFetch<void>(`${rolesPath(typeId, numero)}/${encodeURIComponent(roleId)}`, { method: "DELETE" });
+}
+
+// ─── Règles (brique 4) — deux portées : Type et Entreprise ──────────────────
+
+export type Declencheur =
+  | "AVANT_OPERATION"
+  | "APRES_OPERATION"
+  | "AVANT_VENTE"
+  | "APRES_VENTE"
+  | "AVANT_ENCAISSEMENT"
+  | "APRES_ENCAISSEMENT"
+  | "AVANT_RESERVATION"
+  | "AVANT_LIVRAISON";
+
+export type Effet = "BLOQUER" | "EXIGER" | "VALIDER" | "AJUSTER" | "ALERTER" | "DEROGER";
+
+export const CATALOGUE_DECLENCHEURS: Declencheur[] = [
+  "AVANT_OPERATION",
+  "APRES_OPERATION",
+  "AVANT_VENTE",
+  "APRES_VENTE",
+  "AVANT_ENCAISSEMENT",
+  "APRES_ENCAISSEMENT",
+  "AVANT_RESERVATION",
+  "AVANT_LIVRAISON",
+];
+
+export const CATALOGUE_EFFETS: Effet[] = ["BLOQUER", "EXIGER", "VALIDER", "AJUSTER", "ALERTER", "DEROGER"];
+
+/** Avertissements réels (vérifiés dans le code) à afficher à côté du sélecteur d'effet — ces deux
+ * effets ne se comportent pas comme leur nom le laisse penser. */
+export const AVERTISSEMENTS_EFFET: Partial<Record<Effet, string>> = {
+  EXIGER: "EXIGER bloque toujours, sans exception : aucun rôle ne peut le déroger et aucun document "
+    + "n'est réellement exigé. Utilisez DEROGER si vous voulez permettre une dérogation.",
+  AJUSTER: "AJUSTER trace l'intention (audit) mais n'applique aujourd'hui aucune correction automatique "
+    + "sur la donnée.",
+};
+
+/** Les 4 types de condition réellement interprétés par le moteur (EvaluateurConditionN1) — tout
+ * autre texte est accepté par le backend (201) mais ne se déclenche jamais, silencieusement.
+ * D'où l'obligation de sélecteurs structurés côté UI, jamais un champ condition en texte libre. */
+export type TypeCondition = "TOUJOURS_VRAI" | "CATEGORIE_EGALE" | "MONTANT_SUPERIEUR" | "MONTANT_INFERIEUR";
+
+export const CATALOGUE_CONDITIONS: TypeCondition[] = [
+  "TOUJOURS_VRAI",
+  "CATEGORIE_EGALE",
+  "MONTANT_SUPERIEUR",
+  "MONTANT_INFERIEUR",
+];
+
+export type RegleMetier = {
+  id: string;
+  declencheur: Declencheur;
+  condition: string;
+  effet: Effet;
+  rolesAutorisesADeroger: string[];
+  portee: "TYPE" | "ENTREPRISE";
+};
+
+export type RegleInput = {
+  declencheur: Declencheur;
+  condition: string;
+  effet: Effet;
+  rolesAutorisesADeroger: string[];
+};
+
+/** Construit la condition N1 "TYPE:param=valeur" attendue par le moteur, depuis des champs structurés. */
+export function formatCondition(type: TypeCondition, parametre?: string, valeur?: string): string {
+  if (type === "TOUJOURS_VRAI") return "TOUJOURS_VRAI";
+  return `${type}:${parametre ?? ""}=${valeur ?? ""}`;
+}
+
+/** Décompose une condition N1 existante en champs structurés, pour pré-remplir un formulaire d'édition. */
+export function parseCondition(condition: string): { type: TypeCondition; parametre: string; valeur: string } {
+  if (condition === "TOUJOURS_VRAI") return { type: "TOUJOURS_VRAI", parametre: "", valeur: "" };
+  const idxColon = condition.indexOf(":");
+  const type = (idxColon >= 0 ? condition.slice(0, idxColon) : condition) as TypeCondition;
+  const reste = idxColon >= 0 ? condition.slice(idxColon + 1) : "";
+  const idxEq = reste.indexOf("=");
+  const parametre = idxEq >= 0 ? reste.slice(0, idxEq) : reste;
+  const valeur = idxEq >= 0 ? reste.slice(idxEq + 1) : "";
+  return { type, parametre, valeur };
+}
+
+/** GET .../versions/{n}/rules — règles de Type. */
+export function listRulesForVersion(typeId: string, numero: number): Promise<RegleMetier[]> {
+  return apiFetch<RegleMetier[]>(`/v1/business-types/${encodeURIComponent(typeId)}/versions/${numero}/rules`);
+}
+
+/** POST .../versions/{n}/rules — déclare une règle de Type. */
+export function createRuleForVersion(typeId: string, numero: number, input: RegleInput): Promise<RegleMetier> {
+  return apiFetch<RegleMetier>(`/v1/business-types/${encodeURIComponent(typeId)}/versions/${numero}/rules`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+/** PUT .../versions/{n}/rules/{ruleId} — modifie une règle de Type. */
+export function updateRuleForVersion(
+  typeId: string,
+  numero: number,
+  ruleId: string,
+  input: RegleInput
+): Promise<RegleMetier> {
+  return apiFetch<RegleMetier>(
+    `/v1/business-types/${encodeURIComponent(typeId)}/versions/${numero}/rules/${encodeURIComponent(ruleId)}`,
+    { method: "PUT", body: JSON.stringify(input) }
+  );
+}
+
+/** DELETE .../versions/{n}/rules/{ruleId} — supprime une règle de Type. */
+export function deleteRuleForVersion(typeId: string, numero: number, ruleId: string): Promise<void> {
+  return apiFetch<void>(
+    `/v1/business-types/${encodeURIComponent(typeId)}/versions/${numero}/rules/${encodeURIComponent(ruleId)}`,
+    { method: "DELETE" }
+  );
+}
+
+/** GET /v1/businesses/{businessId}/rules — règles locales (surcharge/complément d'entreprise). */
+export function listRulesForBusiness(businessId: string): Promise<RegleMetier[]> {
+  return apiFetch<RegleMetier[]>(`/v1/businesses/${encodeURIComponent(businessId)}/rules`);
+}
+
+/** POST /v1/businesses/{businessId}/rules — déclare une règle locale. */
+export function createRuleForBusiness(businessId: string, input: RegleInput): Promise<RegleMetier> {
+  return apiFetch<RegleMetier>(`/v1/businesses/${encodeURIComponent(businessId)}/rules`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+/** PUT /v1/businesses/{businessId}/rules/{ruleId} — modifie une règle locale. */
+export function updateRuleForBusiness(
+  businessId: string,
+  ruleId: string,
+  input: RegleInput
+): Promise<RegleMetier> {
+  return apiFetch<RegleMetier>(
+    `/v1/businesses/${encodeURIComponent(businessId)}/rules/${encodeURIComponent(ruleId)}`,
+    { method: "PUT", body: JSON.stringify(input) }
+  );
+}
+
+/** DELETE /v1/businesses/{businessId}/rules/{ruleId} — supprime une règle locale. */
+export function deleteRuleForBusiness(businessId: string, ruleId: string): Promise<void> {
+  return apiFetch<void>(`/v1/businesses/${encodeURIComponent(businessId)}/rules/${encodeURIComponent(ruleId)}`, {
+    method: "DELETE",
+  });
+}
+
+// ─── Opérations (brique 5) ──────────────────────────────────────────────────
+// Mode différé volontairement non exposé ici (décision chantier 1) : aucun consumer Kafka ne
+// relance une opération différée aujourd'hui — elle resterait EN_COURS indéfiniment.
+
+export type TypeEtape =
+  | "VERIFIER_STOCK"
+  | "ENGAGER_STOCK"
+  | "EVALUER_REGLES"
+  | "ENREGISTRER_VENTE"
+  | "ENCAISSER"
+  | "EMETTRE_EVENEMENT"
+  | "ATTACHER_DOCUMENT";
+
+export const CATALOGUE_ETAPES: TypeEtape[] = [
+  "VERIFIER_STOCK",
+  "ENGAGER_STOCK",
+  "EVALUER_REGLES",
+  "ENREGISTRER_VENTE",
+  "ENCAISSER",
+  "EMETTRE_EVENEMENT",
+  "ATTACHER_DOCUMENT",
+];
+
+export type EtapeOperationInput = { ordre: number; typeEtape: TypeEtape };
+
+export type DefinitionOperation = {
+  id: string;
+  nom: string;
+  roleDeclencheur: string | null;
+  declencheurRegles: Declencheur;
+  differe: boolean;
+  etapes: EtapeOperationInput[];
+};
+
+/** POST .../versions/{n}/operations — déclare une opération immédiate (differe toujours false ici). */
+export function createOperation(
+  typeId: string,
+  numero: number,
+  nom: string,
+  roleDeclencheur: string,
+  declencheurRegles: Declencheur,
+  etapes: EtapeOperationInput[]
+): Promise<DefinitionOperation> {
+  return apiFetch<DefinitionOperation>(
+    `/v1/business-types/${encodeURIComponent(typeId)}/versions/${numero}/operations`,
+    {
+      method: "POST",
+      body: JSON.stringify({ nom, roleDeclencheur, declencheurRegles, differe: false, etapes }),
+    }
+  );
+}
+
+/** GET /v1/businesses/{businessId}/operations — opérations de la version épinglée (lecture seule ici :
+ * l'exécution reste un acte runtime piloté par l'application terminale, pas par la console). */
+export function listOperations(businessId: string): Promise<DefinitionOperation[]> {
+  return apiFetch<DefinitionOperation[]>(`/v1/businesses/${encodeURIComponent(businessId)}/operations`);
+}
+
+// ─── Configuration — niveau Entreprise (brique 7, surcharge locale) ─────────
+
+/** GET /v1/businesses/{businessId}/config — surcharges locales de configuration. */
+export function listBusinessConfigParams(businessId: string): Promise<ConfigParam[]> {
+  return apiFetch<ConfigParam[]>(`/v1/businesses/${encodeURIComponent(businessId)}/config`);
+}
+
+/** PUT /v1/businesses/{businessId}/config/{cle} — surcharge un paramètre (404 si absent au Type,
+ * 409 PARAMETRE_VERROUILLE si verrouillé). */
+export function overrideBusinessConfigParam(
+  businessId: string,
+  cle: string,
+  valeur: string
+): Promise<ConfigParam> {
+  return apiFetch<ConfigParam>(
+    `/v1/businesses/${encodeURIComponent(businessId)}/config/${encodeURIComponent(cle)}`,
+    { method: "PUT", body: JSON.stringify({ valeur }) }
+  );
+}
+
+// ─── Acteurs métier (brique 3b) — rattachement personne ↔ rôle ↔ entreprise ─
+
+export type ActeurMetier = {
+  id: string;
+  entrepriseId: string;
+  roleMetierId: string;
+  acteurKernelId: string;
+  valideDepuis: string | null;
+  valideJusqua: string | null;
+};
+
+function acteursPath(businessId: string): string {
+  return `/v1/businesses/${encodeURIComponent(businessId)}/actors`;
+}
+
+/** GET .../actors — acteurs rattachés à l'entreprise. */
+export function listActeurs(businessId: string): Promise<ActeurMetier[]> {
+  return apiFetch<ActeurMetier[]>(acteursPath(businessId));
+}
+
+/** POST .../actors — rattache un acteur déjà connu (acteurKernelId pour OPERATEUR, identifiantPersonne
+ * pour BENEFICIAIRE — jamais les deux, cf. RG-04). */
+export function rattacherActeur(
+  businessId: string,
+  roleMetierId: string,
+  acteurKernelId: string | null,
+  identifiantPersonne: string | null
+): Promise<ActeurMetier> {
+  return apiFetch<ActeurMetier>(acteursPath(businessId), {
+    method: "POST",
+    body: JSON.stringify({ roleMetierId, acteurKernelId, identifiantPersonne }),
+  });
+}
+
+/** PUT .../actors/{actorId} — change le rôle d'un acteur (détache + recrée côté backend, action unique côté UI). */
+export function modifierRoleActeur(
+  businessId: string,
+  actorId: string,
+  roleMetierId: string
+): Promise<ActeurMetier> {
+  return apiFetch<ActeurMetier>(`${acteursPath(businessId)}/${encodeURIComponent(actorId)}`, {
+    method: "PUT",
+    body: JSON.stringify({ roleMetierId }),
+  });
+}
+
+/** DELETE .../actors/{actorId} — détache l'acteur de l'entreprise. */
+export function detacherActeur(businessId: string, actorId: string): Promise<void> {
+  return apiFetch<void>(`${acteursPath(businessId)}/${encodeURIComponent(actorId)}`, { method: "DELETE" });
+}
+
+// ─── Transactions (brique 6) — lecture directe du kernel, jamais stockées ───
+
+export type Transaction = {
+  transactionKernelId: string;
+  montant: number | null;
+  devise: string | null;
+  statut: string;
+  date: string | null;
+  montantPaye: number | null;
+};
+
+export type TransactionPage = {
+  content: Transaction[];
+  pageInfo: { page: number; size: number; total: number };
+};
+
+/** GET .../transactions — `pageInfo.total` ne reflète que la page courante côté backend (bug connu) :
+ * n'implémenter qu'un "charger plus", jamais une numérotation de pages fiable dessus. */
+export function listTransactions(businessId: string, page = 0, size = 20): Promise<TransactionPage> {
+  return apiFetch<TransactionPage>(
+    `/v1/businesses/${encodeURIComponent(businessId)}/transactions?page=${page}&size=${size}`
+  );
+}
+
+/** GET /v1/businesses/{businessId}/traces/{traceId} — suit une trace précise (opération différée). */
+export function getTrace(businessId: string, traceId: string): Promise<OperationTrace> {
+  return apiFetch<OperationTrace>(
+    `/v1/businesses/${encodeURIComponent(businessId)}/traces/${encodeURIComponent(traceId)}`
+  );
+}
+
 export type Business = {
   id: string;
   nom: string;
@@ -422,6 +839,21 @@ export function createBusiness(req: CreateBusinessRequest): Promise<Business> {
   return apiFetch<Business>("/v1/businesses", {
     method: "POST",
     body: JSON.stringify(req),
+  });
+}
+
+/** GET /v1/businesses/{businessId} — une entreprise précise (Bearer). */
+export function getBusiness(businessId: string): Promise<Business> {
+  return apiFetch<Business>(`/v1/businesses/${encodeURIComponent(businessId)}`);
+}
+
+export type CycleVie = "ACTIVE" | "SUSPENDUE" | "FERMEE";
+
+/** PUT /v1/businesses/{businessId}/lifecycle — suspend, ferme ou rouvre l'organisation kernel. */
+export function changerCycleVie(businessId: string, cycleVie: CycleVie): Promise<Business> {
+  return apiFetch<Business>(`/v1/businesses/${encodeURIComponent(businessId)}/lifecycle`, {
+    method: "PUT",
+    body: JSON.stringify({ cycleVie }),
   });
 }
 

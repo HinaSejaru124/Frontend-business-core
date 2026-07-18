@@ -1,18 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   getDashboard,
   getPlans,
   upgradePlan,
+  finalizePlan,
   ApiError,
   type Dashboard,
   type Plan,
+  type UpgradeResult,
 } from "@/lib/api";
 import { Button } from "@/components/Button";
 import DonutChart from "@/components/DonutChart";
 import { useAuth } from "@/lib/auth-context";
 import { cn } from "@/lib/cn";
+
+/** Numéro mobile money camerounais : 9 chiffres commençant par 6 (Orange/MTN). */
+const NUMERO_MOBILE_MONEY = /^6\d{8}$/;
 
 type Charge<T> = { state: "loading" | "error" | "ok"; data: T };
 
@@ -51,6 +57,17 @@ export default function ConsolePricingPage() {
   const [enCours, setEnCours] = useState<string | null>(null); // code plan en cours d'upgrade
   const [message, setMessage] = useState<{ type: "ok" | "err"; texte: string } | null>(null);
 
+  // Modale de saisie du numéro mobile money (payeur) avant d'ouvrir le paiement.
+  const [modalPlan, setModalPlan] = useState<string | null>(null);
+  const [numero, setNumero] = useState("");
+  const [numeroErr, setNumeroErr] = useState<string | null>(null);
+  // Paiement ouvert mais pas encore confirmé : affiche le bouton « J'ai payé ».
+  const [attente, setAttente] = useState(false);
+
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const finalisationLancee = useRef(false);
+
   const charger = useCallback(() => {
     getDashboard()
       .then((data) => setUsage({ state: "ok", data }))
@@ -67,29 +84,127 @@ export default function ConsolePricingPage() {
   const d = usage.state === "ok" ? usage.data : null;
   const planCourant = d?.plan ?? null;
 
-  async function changerPlan(code: string) {
+  /** Ouvre la modale de saisie du numéro pour le plan choisi. */
+  function demarrerUpgrade(code: string) {
     if (enCours) return;
     setMessage(null);
+    setNumero("");
+    setNumeroErr(null);
+    setModalPlan(code);
+  }
+
+  /** Valide le numéro puis ouvre le paiement (redirection MyCoolPay si EN_ATTENTE). */
+  async function confirmerUpgrade() {
+    const code = modalPlan;
+    if (!code) return;
+    const tel = numero.trim();
+    if (!NUMERO_MOBILE_MONEY.test(tel)) {
+      setNumeroErr("Numéro invalide : 9 chiffres commençant par 6 (ex. 692162333).");
+      return;
+    }
     setEnCours(code);
+    setNumeroErr(null);
     try {
-      const res = await upgradePlan(code);
-      if (res.statut === "CONFIRME") {
-        setMessage({ type: "ok", texte: `Plan changé : vous êtes maintenant en ${res.plan}.` });
-        charger(); // recharge plan + quota réels
-        void refresh(); // resynchronise profil.plan (auth-context) — alimente le badge de la navbar
-      } else {
-        setMessage({
-          type: "ok",
-          texte: `Paiement en attente. Finalisez le paiement pour activer le plan ${code}.`,
-        });
+      const res = await upgradePlan(code, tel);
+      if (res.statut === "EN_ATTENTE" && res.urlPaiement) {
+        // Mémorise l'intention avant de quitter : au retour (quel que soit ce que porte le callback),
+        // la page finalise le paiement (finalizePlan résout la demande en attente côté serveur).
+        sessionStorage.setItem("bc_paiement_en_cours", "1");
+        window.location.href = res.urlPaiement;
+        return;
       }
+      setModalPlan(null);
+      if (res.statut === "CONFIRME") {
+        setMessage({ type: "ok", texte: `Plan activé : vous êtes maintenant en ${res.plan}.` });
+        charger();
+        void refresh();
+      } else {
+        setMessage({ type: "err", texte: "Le paiement n'a pas abouti. Réessayez." });
+      }
+    } catch (e) {
+      setNumeroErr(e instanceof ApiError ? e.detail || e.title : "Changement de plan impossible.");
+    } finally {
+      setEnCours(null);
+    }
+  }
+
+  /** Finalise le paiement en interrogeant le kernel ; met à jour le plan si confirmé. */
+  const verifierPaiement = useCallback(async (): Promise<UpgradeResult["statut"] | null> => {
+    try {
+      const res = await finalizePlan();
+      if (res.statut === "CONFIRME") {
+        setAttente(false);
+        sessionStorage.removeItem("bc_paiement_en_cours");
+        setMessage({ type: "ok", texte: `Paiement confirmé : vous êtes maintenant en ${res.plan}.` });
+        charger();
+        void refresh();
+      }
+      return res.statut;
     } catch (e) {
       setMessage({
         type: "err",
-        texte: e instanceof ApiError ? e.detail || e.title : "Changement de plan impossible.",
+        texte: e instanceof ApiError ? e.detail || e.title : "Impossible de vérifier le paiement.",
       });
-    } finally {
-      setEnCours(null);
+      return null;
+    }
+  }, [charger, refresh]);
+
+  // Retour depuis le paiement (callback ?payment=… ou drapeau de session) ⇒ finaliser en interrogeant
+  // le kernel (polling, le mobile money peut traîner à valider).
+  useEffect(() => {
+    const retour =
+      searchParams.get("payment") !== null ||
+      (typeof window !== "undefined" && sessionStorage.getItem("bc_paiement_en_cours") !== null);
+    if (!retour || finalisationLancee.current) return;
+    finalisationLancee.current = true;
+
+    let annule = false;
+    let essais = 0;
+    setMessage({ type: "ok", texte: "Vérification de votre paiement en cours…" });
+
+    const terminer = () => sessionStorage.removeItem("bc_paiement_en_cours");
+
+    async function boucle() {
+      essais += 1;
+      const statut = await verifierPaiement();
+      if (annule) return;
+      if (statut === "CONFIRME") {
+        terminer();
+        router.replace("/console/pricing");
+        return;
+      }
+      if (statut === "EN_ATTENTE" && essais < 5) {
+        setTimeout(boucle, 3000);
+        return;
+      }
+      if (statut === "EN_ATTENTE") {
+        setAttente(true);
+        setMessage({
+          type: "err",
+          texte: "Paiement encore en attente. Validez sur votre téléphone puis cliquez « J'ai payé ».",
+        });
+      } else if (statut === "REFUSE") {
+        terminer();
+        setMessage({ type: "err", texte: "Le paiement n'a pas abouti." });
+      } else {
+        terminer(); // erreur de vérification : ne pas reboucler indéfiniment au prochain montage
+      }
+    }
+    boucle();
+    return () => {
+      annule = true;
+    };
+  }, [searchParams, verifierPaiement, router]);
+
+  /** Relance manuelle de la finalisation (bouton « J'ai payé »). */
+  async function jAiPaye() {
+    setMessage({ type: "ok", texte: "Vérification de votre paiement en cours…" });
+    const statut = await verifierPaiement();
+    if (statut === "EN_ATTENTE") {
+      setMessage({ type: "err", texte: "Paiement encore en attente. Réessayez dans un instant." });
+    } else if (statut === "REFUSE") {
+      setAttente(false);
+      setMessage({ type: "err", texte: "Le paiement n'a pas abouti." });
     }
   }
 
@@ -107,13 +222,18 @@ export default function ConsolePricingPage() {
       {message && (
         <div
           className={cn(
-            "border-l-2 px-4 py-3 text-sm",
+            "flex flex-col gap-3 border-l-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between",
             message.type === "ok"
               ? "border-ok bg-ok/5 text-ink"
               : "border-danger bg-danger/5 text-danger"
           )}
         >
-          {message.texte}
+          <span>{message.texte}</span>
+          {attente && (
+            <Button variant="secondary" size="sm" onClick={jAiPaye} className="shrink-0">
+              J&apos;ai payé
+            </Button>
+          )}
         </div>
       )}
 
@@ -254,8 +374,9 @@ export default function ConsolePricingPage() {
       <div>
         <h2 className="font-display text-lg font-semibold text-ink">Changer de plan</h2>
         <p className="mt-1 text-sm text-muted">
-          Le paiement est géré par Kernel Core (bientôt disponible). Pour l&apos;instant le changement
-          est appliqué immédiatement.
+          Le paiement se fait par mobile money (Orange / MTN Money). Après avoir choisi un plan et saisi
+          votre numéro, vous êtes redirigé vers la page de paiement ; le plan s&apos;active dès que le
+          paiement est confirmé.
         </p>
         <div className="mt-5 grid gap-5 md:grid-cols-3">
           {plans.map((p) => {
@@ -283,7 +404,7 @@ export default function ConsolePricingPage() {
                   )}
                 </div>
                 <div className="mt-1 text-xs text-muted">
-                  {p.prixMensuel > 0 ? `${fmt(p.prixMensuel)} ${p.devise}/mois` : "Prix géré par Kernel Core"}
+                  {p.prixMensuel > 0 ? `${fmt(p.prixMensuel)} ${p.devise}/mois` : "Gratuit"}
                 </div>
                 <div className="mt-5 flex-1" />
                 {actuel ? (
@@ -295,9 +416,9 @@ export default function ConsolePricingPage() {
                     size="sm"
                     className="w-full"
                     disabled={enCours !== null}
-                    onClick={() => changerPlan(p.code)}
+                    onClick={() => demarrerUpgrade(p.code)}
                   >
-                    {enCours === p.code ? "Changement…" : `Passer à ${p.code}`}
+                    {enCours === p.code ? "Ouverture…" : `Passer à ${p.code}`}
                   </Button>
                 )}
               </div>
@@ -305,6 +426,57 @@ export default function ConsolePricingPage() {
           })}
         </div>
       </div>
+
+      {/* Modale : numéro mobile money du payeur avant d'ouvrir le paiement */}
+      {modalPlan && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => enCours === null && setModalPlan(null)}
+        >
+          <div
+            className="w-full max-w-sm border border-line bg-white p-6 shadow-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="font-display text-lg font-bold text-ink">Passer au plan {modalPlan}</h3>
+            <p className="mt-1 text-sm text-muted">
+              Saisissez le numéro mobile money (Orange / MTN Money) qui réglera l&apos;abonnement. Vous
+              serez redirigé vers la page de paiement.
+            </p>
+            <label className="mt-4 block text-xs font-semibold uppercase tracking-wider text-muted">
+              Numéro mobile money
+            </label>
+            <input
+              type="tel"
+              inputMode="numeric"
+              autoFocus
+              value={numero}
+              onChange={(e) => setNumero(e.target.value.replace(/\D/g, "").slice(0, 9))}
+              placeholder="692162333"
+              className="mt-1.5 w-full border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+            />
+            {numeroErr && <div className="mt-2 text-xs text-danger">{numeroErr}</div>}
+            <div className="mt-5 flex gap-3">
+              <Button
+                variant="secondary"
+                size="sm"
+                className="flex-1"
+                disabled={enCours !== null}
+                onClick={() => setModalPlan(null)}
+              >
+                Annuler
+              </Button>
+              <Button
+                size="sm"
+                className="flex-1"
+                disabled={enCours !== null}
+                onClick={confirmerUpgrade}
+              >
+                {enCours !== null ? "Ouverture…" : "Payer"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

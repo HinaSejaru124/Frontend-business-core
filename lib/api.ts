@@ -7,7 +7,7 @@
 
 // Défaut = 8081 (port réel du backend Business Core ; 8080 était l'ancien port, source de 404 quand
 // NEXT_PUBLIC_API_BASE_URL n'est pas chargé). .env.local le surcharge normalement.
-export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081").replace(/\/+$/, "");
+export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080").replace(/\/+$/, "");
 
 const TOKEN_KEY = "bc_access_token";
 const PRINCIPAL_KEY = "bc_principal";
@@ -275,17 +275,30 @@ export function getPlans(): Promise<Plan[]> {
 
 export type UpgradeResult = {
   plan: string;
-  statut: "CONFIRME" | "EN_ATTENTE";
+  statut: "CONFIRME" | "EN_ATTENTE" | "REFUSE";
   urlPaiement: string | null;
   reference: string | null;
 };
 
-/** POST /v1/plan/upgrade — change de plan (Bearer). */
-export function upgradePlan(targetPlan: string): Promise<UpgradeResult> {
+/**
+ * POST /v1/plan/upgrade — ouvre le paiement mobile money du passage vers `targetPlan` (Bearer).
+ * `payerReference` = numéro Orange/MTN Money du payeur. Le paiement étant asynchrone, la réponse est
+ * généralement `EN_ATTENTE` avec `urlPaiement` (redirection MyCoolPay) ; l'activation se fait au retour
+ * via {@link finalizePlan}.
+ */
+export function upgradePlan(targetPlan: string, payerReference: string): Promise<UpgradeResult> {
   return apiFetch<UpgradeResult>("/v1/plan/upgrade", {
     method: "POST",
-    body: JSON.stringify({ targetPlan }),
+    body: JSON.stringify({ targetPlan, payerReference }),
   });
+}
+
+/**
+ * POST /v1/plan/finalize — interroge le kernel sur l'issue du dernier paiement en attente et active le
+ * plan si le paiement mobile money est confirmé (Bearer). Renvoie `CONFIRME` / `EN_ATTENTE` / `REFUSE`.
+ */
+export function finalizePlan(): Promise<UpgradeResult> {
+  return apiFetch<UpgradeResult>("/v1/plan/finalize", { method: "POST" });
 }
 
 // ─── Types métier & Entreprises ─────────────────────────────────────────────

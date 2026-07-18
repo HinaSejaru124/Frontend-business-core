@@ -7,6 +7,9 @@ import { Button } from "@/components/Button";
 import { IconCheck, IconClose } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
+/** Numéro mobile money camerounais : 9 chiffres commençant par 6 (Orange/MTN). */
+const NUMERO_MOBILE_MONEY = /^6\d{8}$/;
+
 function fmt(n: number): string {
   return n.toLocaleString("fr-FR");
 }
@@ -35,6 +38,8 @@ export default function UpgradeModal({
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
   const [selection, setSelection] = useState<Plan | null>(null);
+  const [numero, setNumero] = useState("");
+  const [numeroErr, setNumeroErr] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [resultat, setResultat] = useState<{ type: "ok" | "err"; texte: string } | null>(null);
   const [visible, setVisible] = useState(false);
@@ -77,18 +82,28 @@ export default function UpgradeModal({
 
   async function confirmer() {
     if (!selection) return;
+    const tel = numero.trim();
+    if (!NUMERO_MOBILE_MONEY.test(tel)) {
+      setNumeroErr("Numéro invalide : 9 chiffres commençant par 6 (ex. 692162333).");
+      return;
+    }
     setEnCours(true);
     setResultat(null);
+    setNumeroErr(null);
     try {
-      const res = await upgradePlan(selection.code);
+      const res = await upgradePlan(selection.code, tel);
+      if (res.statut === "EN_ATTENTE" && res.urlPaiement) {
+        // Redirige vers le paiement MyCoolPay ; au retour, /console/pricing finalise (drapeau de session).
+        sessionStorage.setItem("bc_paiement_en_cours", "1");
+        window.location.href = res.urlPaiement;
+        return;
+      }
       if (res.statut === "CONFIRME") {
-        setResultat({ type: "ok", texte: `Plan changé : vous êtes maintenant en ${res.plan}.` });
+        setResultat({ type: "ok", texte: `Plan activé : vous êtes maintenant en ${res.plan}.` });
         onChanged();
-        // Laisse le message de confirmation s'afficher un court instant avant de refermer
-        // avec l'animation (plutôt qu'une disparition brutale).
         window.setTimeout(fermer, 900);
       } else {
-        setResultat({ type: "ok", texte: `Paiement en attente pour activer le plan ${selection.code}.` });
+        setResultat({ type: "err", texte: "Le paiement n'a pas abouti. Réessayez." });
       }
     } catch (e) {
       setResultat({
@@ -171,7 +186,7 @@ export default function UpgradeModal({
                         {!p.illimite && <span className="text-sm font-normal text-muted"> req/mois</span>}
                       </div>
                       <div className="mt-1 text-xs text-muted">
-                        {p.prixMensuel > 0 ? `${fmt(p.prixMensuel)} ${p.devise}/mois` : "Prix géré par Kernel Core"}
+                        {p.prixMensuel > 0 ? `${fmt(p.prixMensuel)} ${p.devise}/mois` : "Gratuit"}
                       </div>
                       <div className="mt-4 flex-1" />
                       <Button
@@ -205,22 +220,35 @@ export default function UpgradeModal({
                     {selection.illimite ? "Illimité" : `${fmt(selection.quotaMensuel)} req/mois`}
                   </div>
                   <div className="text-xs text-muted">
-                    {selection.prixMensuel > 0 ? `${fmt(selection.prixMensuel)} ${selection.devise}/mois` : "Prix géré par Kernel Core"}
+                    {selection.prixMensuel > 0 ? `${fmt(selection.prixMensuel)} ${selection.devise}/mois` : "Gratuit"}
                   </div>
                 </div>
               </div>
               <ul className="mt-4 space-y-2 border-t border-line pt-4 text-sm text-body">
                 <li className="flex items-center gap-2">
-                  <IconCheck className="h-4 w-4 text-ok" /> Quota appliqué immédiatement sur votre compte
+                  <IconCheck className="h-4 w-4 text-ok" /> Quota débloqué dès que le paiement est confirmé
                 </li>
                 <li className="flex items-center gap-2">
                   <IconCheck className="h-4 w-4 text-ok" /> Vos clés d&apos;API existantes restent inchangées
                 </li>
               </ul>
-              <p className="mt-4 border-t border-line pt-4 text-xs text-muted">
-                Le paiement réel est géré par Kernel Core, actuellement indisponible — le changement de
-                plan est donc confirmé directement, sans prélèvement, pour cette démonstration.
-              </p>
+              <div className="mt-4 border-t border-line pt-4">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted">
+                  Numéro mobile money (Orange / MTN Money)
+                </label>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  value={numero}
+                  onChange={(e) => setNumero(e.target.value.replace(/\D/g, "").slice(0, 9))}
+                  placeholder="692162333"
+                  className="mt-1.5 w-full border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+                />
+                {numeroErr && <div className="mt-2 text-xs text-danger">{numeroErr}</div>}
+                <p className="mt-2 text-xs text-muted">
+                  Vous serez redirigé vers la page de paiement, puis ramené ici pour activer votre plan.
+                </p>
+              </div>
             </div>
 
             <div className="mt-5 flex gap-3">
@@ -228,7 +256,7 @@ export default function UpgradeModal({
                 Retour
               </Button>
               <Button className="flex-1" onClick={confirmer} disabled={enCours}>
-                {enCours ? "Confirmation…" : `Confirmer le passage à ${selection.code}`}
+                {enCours ? "Ouverture…" : `Payer ${selection.prixMensuel > 0 ? `${fmt(selection.prixMensuel)} ${selection.devise}` : ""}`}
               </Button>
             </div>
           </div>

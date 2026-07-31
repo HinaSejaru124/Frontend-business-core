@@ -174,7 +174,6 @@ export default function AdminAccounting() {
     );
 
   const abonnements = bill.plans.reduce((s, p) => s + p.nbAbonnes, 0);
-  const parCode = (code: string) => bill.plans.find((p) => p.code === code);
   const caSlices = bill.plans.filter((p) => p.caTheoriqueMensuel > 0).map((p) => ({ label: p.code, value: p.caTheoriqueMensuel }));
   const recouvrement = bill.caTheoriqueMensuelTotal > 0 ? (bill.encaisseReel / bill.caTheoriqueMensuelTotal) * 100 : 0;
   const revenuSerie = (serie ?? []).reduce((s, p) => s + p.total, 0);
@@ -196,15 +195,39 @@ export default function AdminAccounting() {
         </div>
       </div>
 
-      {/* 6 KPI */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      {/* KPI globaux, puis UNE tuile par forfait réellement existant.
+          Les trois tuiles Free/Pro/Enterprise etaient ecrites en dur : un forfait cree par
+          l'administrateur n'apparaissait nulle part, et un forfait supprime aurait laisse une tuile
+          vide. Le catalogue etant modifiable a tout moment, cette zone se derive du catalogue. */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Kpi label="Total encaissé (mois)" icon={<IconWallet />} accent="ok" value={nf(bill.encaisseReel)} foot={bill.devise} />
         <Kpi label="CA théorique (mois)" icon={<IconTrendUp />} value={nf(bill.caTheoriqueMensuelTotal)} foot={bill.devise} />
         <Kpi label="Abonnements actifs" icon={<IconUsers />} value={nf(abonnements)} foot="tous forfaits" />
-        <Kpi label="Revenus Free" icon={<IconChart />} value={nf(parCode("FREE")?.caTheoriqueMensuel ?? 0)} foot={bill.devise} />
-        <Kpi label="Revenus Pro" icon={<IconChart />} accent="ok" value={nf(parCode("PRO")?.caTheoriqueMensuel ?? 0)} foot={bill.devise} />
-        <Kpi label="Revenus Enterprise" icon={<IconChart />} accent="violet" value={nf(parCode("ENTERPRISE")?.caTheoriqueMensuel ?? 0)} foot={bill.devise} />
       </div>
+
+      <Panel
+        title="Revenus par forfait"
+        subtitle={`${bill.plans.length} forfait${bill.plans.length > 1 ? "s" : ""} au catalogue — mis à jour automatiquement à chaque ajout ou suppression.`}
+      >
+        {bill.plans.length === 0 ? (
+          <p className="text-sm text-muted">Aucun forfait au catalogue.</p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {[...bill.plans]
+              .sort((a, b) => b.caTheoriqueMensuel - a.caTheoriqueMensuel)
+              .map((p) => (
+                <Kpi
+                  key={p.code}
+                  label={`Revenus ${p.code}`}
+                  icon={<IconChart />}
+                  accent={p.caTheoriqueMensuel > 0 ? "ok" : undefined}
+                  value={nf(p.caTheoriqueMensuel)}
+                  foot={`${bill.devise} · ${nf(p.nbAbonnes)} abonné${p.nbAbonnes > 1 ? "s" : ""}`}
+                />
+              ))}
+          </div>
+        )}
+      </Panel>
 
       {/* Courbe revenus · Donut CA · Top revenus */}
       <div className="grid gap-5 lg:grid-cols-12">

@@ -48,7 +48,9 @@ export default function AdminTraffic() {
   const [apps, setApps] = useState<AdminApplicationGlobal[]>([]);
   const [errInit, setErrInit] = useState(false);
 
-  const [f, setF] = useState<Filtres>({ dev: "", app: "", cat: "", statut: "", periode: "24h", q: "" });
+  const [f, setF] = // Demarre sur la consommation facturable : c'est la grandeur qui fait foi (et celle que
+  // voient les developpeurs). Le filtre reste modifiable pour inspecter tout le trafic.
+  useState<Filtres>({ dev: "", app: "BC", cat: "BC", statut: "", periode: "24h", q: "" });
   const [page, setPage] = useState(0);
   const [rows, setRows] = useState<AdminTraficRow[] | null>(null);
   const [total, setTotal] = useState(0);

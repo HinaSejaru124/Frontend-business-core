@@ -127,7 +127,10 @@ export default function AdminDashboard() {
     [topApps]
   );
 
-  const seriePoints = useMemo(() => (serie ?? []).map((p) => ({ jour: p.label, total: p.total })), [serie]);
+  // La courbe trace la consommation FACTURABLE : c'est la seule grandeur comparable a ce que voit
+  // chaque developpeur sur son tableau de bord. Le total brut (navigation console + appels internes
+  // compris) reste affiche en legende, pour transparence, mais ne pilote plus le graphique.
+  const seriePoints = useMemo(() => (serie ?? []).map((p) => ({ jour: p.label, total: p.facturables })), [serie]);
   const serieTotal = useMemo(() => (serie ?? []).reduce((s, p) => s + p.total, 0), [serie]);
   const serieFact = useMemo(() => (serie ?? []).reduce((s, p) => s + p.facturables, 0), [serie]);
   const serieErr = useMemo(() => (serie ?? []).reduce((s, p) => s + p.erreurs, 0), [serie]);
@@ -179,7 +182,7 @@ export default function AdminDashboard() {
         <Kpi label="Développeurs" icon={<IconUsers />} value={nf(ov.nbDeveloppeurs)} foot={`Dont bloqués : ${ov.nbDeveloppeursBloques}`} />
         <Kpi label="Applications" icon={<IconLayers />} accent="violet" value={nf(ov.nbEntreprises)} foot="instances déployées" />
         <Kpi label="Clés API actives" icon={<IconKey />} value={nf(ov.nbClesActives)} foot={`${nf(ov.nbClesRevoquees)} révoquée(s)`} />
-        <Kpi label="Requêtes (total)" icon={<IconActivity />} value={nf(totalReq)} foot="toutes catégories" />
+        <Kpi label="Requêtes facturables" icon={<IconActivity />} value={nf(totalReq)} foot="consommation des applications" />
         <Kpi label="CA théorique (mois)" icon={<IconTrendUp />} value={nf(bill.caTheoriqueMensuelTotal)} foot={bill.devise} />
         <Kpi label="Encaissé réel (mois)" icon={<IconWallet />} accent="ok" value={nf(bill.encaisseReel)} foot={bill.devise} />
         <Kpi label="Taux d'erreur" icon={<IconShield />} accent={errorRate > 1 ? "danger" : "ok"} value={`${errorRate.toFixed(2)} %`} foot={`${nf(ov.nbErreursMois)} erreur(s)`} />

@@ -76,7 +76,7 @@ const BRICKS: { icon: React.ComponentType<{ className?: string }>; nom: string; 
 ];
 
 const CAPACITES_REELLES = [
-  "Documentation interactive (Swagger / OpenAPI)",
+  "Documentation complète, avec exemples prêts à copier",
   "Traces & audit de chaque opération exécutée",
   "Clé d'API en libre-service, révocable à tout moment",
   "Essai gratuit inclus, sans carte bancaire",
@@ -110,7 +110,7 @@ export default function HomePage() {
               </h1>
               <p className="mt-6 max-w-xl text-[19px] leading-relaxed text-muted">
                 Déclarez votre métier en données via une API REST — types, offres, règles, opérations.
-                Business Core l&apos;interprète et l&apos;exécute au-dessus du Kernel. Vous ne recodez plus
+                Business Core l&apos;interprète et l&apos;exécute pour vous. Vous ne recodez plus
                 la même plomberie.
               </p>
               <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -123,7 +123,7 @@ export default function HomePage() {
                 </ButtonLink>
               </div>
               <div className="mt-10 flex flex-wrap gap-2.5">
-                {["Adossé au Kernel", "API REST réactive", "Multi-tenant (RLS)", "Erreurs RFC 7807"].map((t) => (
+                {["API REST réactive", "Isolation par client", "Erreurs normalisées", "Traçabilité intégrée"].map((t) => (
                   <span
                     key={t}
                     className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[12.5px] text-body shadow-card"
@@ -159,7 +159,7 @@ export default function HomePage() {
               { k: "7", v: "briques métier" },
               { k: "REST", v: "réactif (WebFlux)" },
               { k: "RLS", v: "isolation multi-tenant" },
-              { k: "JWT", v: "auth déléguée au Kernel" },
+              { k: "JWT", v: "authentification déléguée" },
             ].map((s, i) => (
               <Reveal key={s.v} delay={i * 90}>
                 <div className="rounded-2xl border border-line bg-subtle px-4 py-7 text-center transition-all hover:-translate-y-1 hover:border-brand/30 hover:shadow-card">
@@ -212,7 +212,7 @@ export default function HomePage() {
                   {[
                     "Un modèle générique en 7 briques, déclaré en données",
                     "Règles déclarées : déclencheur → condition → effet",
-                    "Façade unifiée vers le Kernel (ventes, stock, caisse)",
+                    "Ventes, stock et caisse via une API unique",
                     "Isolation RLS et traçabilité intégrées",
                   ].map((t) => (
                     <li key={t} className="flex gap-3">
@@ -282,11 +282,7 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <ButtonLink
-                  href="/docs"
-                  variant="secondary"
-                  className="mt-8 border-white/25 bg-transparent text-white hover:border-brand hover:bg-brand"
-                >
+                <ButtonLink href="/docs" variant="onDark" className="mt-8">
                   Explorer la documentation
                 </ButtonLink>
               </Reveal>
@@ -312,8 +308,8 @@ export default function HomePage() {
               Sept briques, un cœur métier complet.
             </h2>
             <p className="mt-4 text-lg text-muted">
-              Un modèle générique et cohérent, interprété par un moteur unique — le tout orchestré
-              au-dessus du Kernel.
+              Un modèle générique et cohérent, interprété par un moteur unique — vous décrivez,
+              la plateforme exécute.
             </p>
           </Reveal>
 
@@ -337,9 +333,9 @@ export default function HomePage() {
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand/20">
                   <IconTerminal className="h-5 w-5 text-brand" />
                 </span>
-                <h3 className="mt-4 font-display text-base font-semibold">Le Kernel</h3>
+                <h3 className="mt-4 font-display text-base font-semibold">Le moteur</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
-                  Le noyau générique. Business Core l&apos;orchestre en façade.
+                  Il interprète vos sept briques et exécute vos opérations, sans code de votre côté.
                 </p>
               </div>
             </Reveal>
@@ -366,11 +362,7 @@ export default function HomePage() {
                     Commencer
                     <IconArrowRight className="h-4 w-4" />
                   </ButtonLink>
-                  <ButtonLink
-                    href="/docs"
-                    variant="secondary"
-                    className="border-white/25 bg-transparent text-white hover:border-brand hover:bg-brand hover:text-white"
-                  >
+                  <ButtonLink href="/docs" variant="onDark">
                     Explorer l&apos;API
                   </ButtonLink>
                 </div>

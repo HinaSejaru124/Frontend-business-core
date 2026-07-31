@@ -111,6 +111,8 @@ export type Me = {
   developerId: string;
   email: string;
   plan: string;
+  /** Nom de l'entreprise du développeur (navbar) ; null tant qu'elle n'est pas encore choisie. */
+  entrepriseNom: string | null;
 };
 
 // ─── Appels auth ──────────────────────────────────────────────────────────
@@ -146,25 +148,65 @@ export type InscriptionResponse = {
   message: string;
 };
 
-/** POST /v1/registration — crée un compte développeur (public). */
+/** POST /v1/registration — crée un compte développeur (public). `entreprise` deviendra son organisation
+ *  kernel unique (thème « Entreprise ») — provisionnée au premier appel authentifié après connexion.
+ *
+ *  Aucun plan n'est transmis : le backend force le plan gratuit pour tout nouveau compte. Un plan payant
+ *  s'obtient uniquement via upgradePlan() + paiement confirmé. */
 export function registerDeveloper(
   firstName: string,
   lastName: string,
   email: string,
   password: string,
-  planCode?: string
+  entreprise: string
 ): Promise<InscriptionResponse> {
   return apiFetch<InscriptionResponse>("/v1/registration", {
     method: "POST",
     auth: false,
-    body: JSON.stringify({ firstName, lastName, email, password, planCode }),
+    body: JSON.stringify({ firstName, lastName, email, password, entreprise }),
+  });
+}
+
+// ─── Entreprise du développeur (une seule, = organisation kernel) ──────────
+// Le frontend appelle getEnterpriseStatus() juste après le login pour savoir si l'entreprise est déjà
+// fixée, si un choix est requis parmi les organisations kernel existantes, ou si un nom doit être fourni.
+
+export type EnterpriseOption = { organizationId: string; code: string; nom: string };
+
+export type EnterpriseStatus = {
+  /** DEFINIE (rien à faire) | CHOIX_REQUIS (proposer `options`) | NOM_REQUIS (demander un nom). */
+  etat: "DEFINIE" | "CHOIX_REQUIS" | "NOM_REQUIS";
+  nom: string | null;
+  organizationId: string | null;
+  options: EnterpriseOption[];
+};
+
+/** GET /v1/enterprise/status — état de l'entreprise du développeur courant (Bearer). */
+export function getEnterpriseStatus(): Promise<EnterpriseStatus> {
+  return apiFetch<EnterpriseStatus>("/v1/enterprise/status");
+}
+
+/** POST /v1/enterprise/select — rattache une organisation kernel déjà possédée (développeur existant). */
+export function selectEnterprise(organizationId: string, nom: string): Promise<EnterpriseStatus> {
+  return apiFetch<EnterpriseStatus>("/v1/enterprise/select", {
+    method: "POST",
+    body: JSON.stringify({ organizationId, nom }),
+  });
+}
+
+/** POST /v1/enterprise/provision — crée une organisation kernel toute neuve pour ce nom. */
+export function provisionEnterprise(nom: string): Promise<EnterpriseStatus> {
+  return apiFetch<EnterpriseStatus>("/v1/enterprise/provision", {
+    method: "POST",
+    body: JSON.stringify({ nom }),
   });
 }
 
 // ─── Clés API par entreprise (console développeur, JWT) ─────────────────────
 // Une seule clé ACTIVE par entreprise. X-BC-Client-Id = developerId (GET /v1/auth/me).
 
-/** Clé API d'une entreprise (jamais le secret). */
+/** Clé API d'une entreprise. `apiKey` = secret complet (visible par le propriétaire) ; null si créée
+ *  avant l'activation du stockage chiffré (non ré-affichable, régénérer pour l'obtenir). */
 export type BusinessApiKey = {
   id: string;
   name: string;
@@ -172,6 +214,7 @@ export type BusinessApiKey = {
   createdAt: string | null;
   lastUsedAt: string | null;
   entrepriseId: string;
+  apiKey: string | null;
 };
 
 /** Clé fraîchement créée — le secret (`apiKey`) n'est renvoyé qu'ici, une seule fois. */
@@ -182,31 +225,31 @@ export type BusinessApiKeyCreated = {
   entrepriseId: string;
 };
 
-/** GET /v1/businesses/{businessId}/api-keys — clé de l'entreprise (Bearer). */
+/** GET /v1/applications/{businessId}/api-keys — clé de l'entreprise (Bearer). */
 export function getBusinessApiKey(businessId: string): Promise<BusinessApiKey> {
-  return apiFetch<BusinessApiKey>(`/v1/businesses/${encodeURIComponent(businessId)}/api-keys`);
+  return apiFetch<BusinessApiKey>(`/v1/applications/${encodeURIComponent(businessId)}/api-keys`);
 }
 
-/** POST /v1/businesses/{businessId}/api-keys — crée une clé. Secret affiché une seule fois. */
+/** POST /v1/applications/{businessId}/api-keys — crée une clé. Secret affiché une seule fois. */
 export function createBusinessApiKey(businessId: string, name?: string): Promise<BusinessApiKeyCreated> {
-  return apiFetch<BusinessApiKeyCreated>(`/v1/businesses/${encodeURIComponent(businessId)}/api-keys`, {
+  return apiFetch<BusinessApiKeyCreated>(`/v1/applications/${encodeURIComponent(businessId)}/api-keys`, {
     method: "POST",
     body: JSON.stringify({ name: name && name.trim() ? name.trim() : null }),
   });
 }
 
-/** PATCH /v1/businesses/{businessId}/api-keys — renomme la clé active. */
+/** PATCH /v1/applications/{businessId}/api-keys — renomme la clé active. */
 export function renameBusinessApiKey(businessId: string, name: string): Promise<BusinessApiKey> {
-  return apiFetch<BusinessApiKey>(`/v1/businesses/${encodeURIComponent(businessId)}/api-keys`, {
+  return apiFetch<BusinessApiKey>(`/v1/applications/${encodeURIComponent(businessId)}/api-keys`, {
     method: "PATCH",
     body: JSON.stringify({ name }),
   });
 }
 
-/** POST /v1/businesses/{businessId}/api-keys:revoke — révocation immédiate. */
+/** POST /v1/applications/{businessId}/api-keys:revoke — révocation immédiate. */
 export function revokeBusinessApiKey(businessId: string): Promise<BusinessApiKey> {
   return apiFetch<BusinessApiKey>(
-    `/v1/businesses/${encodeURIComponent(businessId)}/api-keys:revoke`,
+    `/v1/applications/${encodeURIComponent(businessId)}/api-keys:revoke`,
     { method: "POST" }
   );
 }
@@ -217,11 +260,11 @@ export type UsagePoint = { jour: string; total: number };
 
 export type TopOperation = { nom: string; total: number };
 
-export type TopEntreprise = { entrepriseId: string; nom: string; total: number };
+export type TopApplication = { applicationId: string; nom: string; total: number };
 
 export type ActiviteItem = {
-  entrepriseId: string;
-  entrepriseNom: string;
+  applicationId: string;
+  applicationNom: string;
   operationNom: string;
   statut: string;
   creeLe: string;
@@ -237,10 +280,14 @@ export type Dashboard = {
   erreursAujourdhui: number;
   tauxErreur: number;
   sparkline: UsagePoint[];
-  nombreEntreprises: number;
+  nombreApplications: number;
   nombreClesActives: number;
+  /** Clés API révoquées, toutes applications confondues. */
+  nombreClesRevoquees: number;
+  /** Temps de réponse moyen (ms) sur 30 jours — null si aucune requête sur la période. */
+  tempsReponseMoyenMs: number | null;
   topOperations: TopOperation[];
-  topEntreprises: TopEntreprise[];
+  topApplications: TopApplication[];
   activiteRecente: ActiviteItem[];
 };
 
@@ -262,10 +309,15 @@ export function getSparkline(jours: number): Promise<UsagePoint[]> {
 
 export type Plan = {
   code: string;
+  /** Nom affiché du forfait ; vaut le code si l'administrateur n'en a pas défini. */
+  libelle?: string;
   quotaMensuel: number;
   illimite: boolean;
   prixMensuel: number;
   devise: string;
+  /** Nombre d'applications autorisées (-1 = illimité) — paramétré par l'administrateur. */
+  applicationsMax?: number;
+  applicationsIllimitees?: boolean;
 };
 
 /** GET /v1/plans — catalogue des plans (public). */
@@ -286,10 +338,18 @@ export type UpgradeResult = {
  * généralement `EN_ATTENTE` avec `urlPaiement` (redirection MyCoolPay) ; l'activation se fait au retour
  * via {@link finalizePlan}.
  */
-export function upgradePlan(targetPlan: string, payerReference: string): Promise<UpgradeResult> {
+/** Modes de règlement acceptés par la passerelle (mobile money ou carte bancaire). */
+export type ModePaiement = "MOBILE_MONEY" | "CARD";
+
+/** `payerReference` (numéro mobile money) n'est requis que pour MOBILE_MONEY. */
+export function upgradePlan(
+  targetPlan: string,
+  payerReference: string | null,
+  paymentMethod: ModePaiement = "MOBILE_MONEY"
+): Promise<UpgradeResult> {
   return apiFetch<UpgradeResult>("/v1/plan/upgrade", {
     method: "POST",
-    body: JSON.stringify({ targetPlan, payerReference }),
+    body: JSON.stringify({ targetPlan, payerReference, paymentMethod }),
   });
 }
 
@@ -635,34 +695,34 @@ export function deleteRuleForVersion(typeId: string, numero: number, ruleId: str
   );
 }
 
-/** GET /v1/businesses/{businessId}/rules — règles locales (surcharge/complément d'entreprise). */
+/** GET /v1/applications/{businessId}/rules — règles locales (surcharge/complément d'entreprise). */
 export function listRulesForBusiness(businessId: string): Promise<RegleMetier[]> {
-  return apiFetch<RegleMetier[]>(`/v1/businesses/${encodeURIComponent(businessId)}/rules`);
+  return apiFetch<RegleMetier[]>(`/v1/applications/${encodeURIComponent(businessId)}/rules`);
 }
 
-/** POST /v1/businesses/{businessId}/rules — déclare une règle locale. */
+/** POST /v1/applications/{businessId}/rules — déclare une règle locale. */
 export function createRuleForBusiness(businessId: string, input: RegleInput): Promise<RegleMetier> {
-  return apiFetch<RegleMetier>(`/v1/businesses/${encodeURIComponent(businessId)}/rules`, {
+  return apiFetch<RegleMetier>(`/v1/applications/${encodeURIComponent(businessId)}/rules`, {
     method: "POST",
     body: JSON.stringify(input),
   });
 }
 
-/** PUT /v1/businesses/{businessId}/rules/{ruleId} — modifie une règle locale. */
+/** PUT /v1/applications/{businessId}/rules/{ruleId} — modifie une règle locale. */
 export function updateRuleForBusiness(
   businessId: string,
   ruleId: string,
   input: RegleInput
 ): Promise<RegleMetier> {
   return apiFetch<RegleMetier>(
-    `/v1/businesses/${encodeURIComponent(businessId)}/rules/${encodeURIComponent(ruleId)}`,
+    `/v1/applications/${encodeURIComponent(businessId)}/rules/${encodeURIComponent(ruleId)}`,
     { method: "PUT", body: JSON.stringify(input) }
   );
 }
 
-/** DELETE /v1/businesses/{businessId}/rules/{ruleId} — supprime une règle locale. */
+/** DELETE /v1/applications/{businessId}/rules/{ruleId} — supprime une règle locale. */
 export function deleteRuleForBusiness(businessId: string, ruleId: string): Promise<void> {
-  return apiFetch<void>(`/v1/businesses/${encodeURIComponent(businessId)}/rules/${encodeURIComponent(ruleId)}`, {
+  return apiFetch<void>(`/v1/applications/${encodeURIComponent(businessId)}/rules/${encodeURIComponent(ruleId)}`, {
     method: "DELETE",
   });
 }
@@ -719,20 +779,20 @@ export function createOperation(
   );
 }
 
-/** GET /v1/businesses/{businessId}/operations — opérations de la version épinglée (lecture seule ici :
+/** GET /v1/applications/{businessId}/operations — opérations de la version épinglée (lecture seule ici :
  * l'exécution reste un acte runtime piloté par l'application terminale, pas par la console). */
 export function listOperations(businessId: string): Promise<DefinitionOperation[]> {
-  return apiFetch<DefinitionOperation[]>(`/v1/businesses/${encodeURIComponent(businessId)}/operations`);
+  return apiFetch<DefinitionOperation[]>(`/v1/applications/${encodeURIComponent(businessId)}/operations`);
 }
 
 // ─── Configuration — niveau Entreprise (brique 7, surcharge locale) ─────────
 
-/** GET /v1/businesses/{businessId}/config — surcharges locales de configuration. */
+/** GET /v1/applications/{businessId}/config — surcharges locales de configuration. */
 export function listBusinessConfigParams(businessId: string): Promise<ConfigParam[]> {
-  return apiFetch<ConfigParam[]>(`/v1/businesses/${encodeURIComponent(businessId)}/config`);
+  return apiFetch<ConfigParam[]>(`/v1/applications/${encodeURIComponent(businessId)}/config`);
 }
 
-/** PUT /v1/businesses/{businessId}/config/{cle} — surcharge un paramètre (404 si absent au Type,
+/** PUT /v1/applications/{businessId}/config/{cle} — surcharge un paramètre (404 si absent au Type,
  * 409 PARAMETRE_VERROUILLE si verrouillé). */
 export function overrideBusinessConfigParam(
   businessId: string,
@@ -740,7 +800,7 @@ export function overrideBusinessConfigParam(
   valeur: string
 ): Promise<ConfigParam> {
   return apiFetch<ConfigParam>(
-    `/v1/businesses/${encodeURIComponent(businessId)}/config/${encodeURIComponent(cle)}`,
+    `/v1/applications/${encodeURIComponent(businessId)}/config/${encodeURIComponent(cle)}`,
     { method: "PUT", body: JSON.stringify({ valeur }) }
   );
 }
@@ -757,7 +817,7 @@ export type ActeurMetier = {
 };
 
 function acteursPath(businessId: string): string {
-  return `/v1/businesses/${encodeURIComponent(businessId)}/actors`;
+  return `/v1/applications/${encodeURIComponent(businessId)}/actors`;
 }
 
 /** GET .../actors — acteurs rattachés à l'entreprise. */
@@ -816,57 +876,144 @@ export type TransactionPage = {
  * n'implémenter qu'un "charger plus", jamais une numérotation de pages fiable dessus. */
 export function listTransactions(businessId: string, page = 0, size = 20): Promise<TransactionPage> {
   return apiFetch<TransactionPage>(
-    `/v1/businesses/${encodeURIComponent(businessId)}/transactions?page=${page}&size=${size}`
+    `/v1/applications/${encodeURIComponent(businessId)}/transactions?page=${page}&size=${size}`
   );
 }
 
-/** GET /v1/businesses/{businessId}/traces/{traceId} — suit une trace précise (opération différée). */
+/** GET /v1/applications/{businessId}/traces/{traceId} — suit une trace précise (opération différée). */
 export function getTrace(businessId: string, traceId: string): Promise<OperationTrace> {
   return apiFetch<OperationTrace>(
-    `/v1/businesses/${encodeURIComponent(businessId)}/traces/${encodeURIComponent(traceId)}`
+    `/v1/applications/${encodeURIComponent(businessId)}/traces/${encodeURIComponent(traceId)}`
   );
 }
 
-export type Business = {
+export type CycleVie = "ACTIVE" | "SUSPENDUE" | "FERMEE";
+
+export type Application = {
   id: string;
   nom: string;
   typeId: string;
   versionNumber: number;
   organizationId: string | null;
-  cycleVie: string;
+  cycleVie: CycleVie;
 };
 
-export type CreateBusinessRequest = {
+export type CreateApplicationRequest = {
   typeId: string;
   versionNumber: number;
   nom: string;
 };
 
-/** GET /v1/businesses — entreprises du tenant courant (Bearer). */
-export function listBusinesses(): Promise<Business[]> {
-  return apiFetch<Business[]>("/v1/businesses");
+/** GET /v1/applications — applications du tenant courant (Bearer). */
+export function listApplications(): Promise<Application[]> {
+  return apiFetch<Application[]>("/v1/applications");
 }
 
-/** POST /v1/businesses — crée une entreprise (Bearer). */
-export function createBusiness(req: CreateBusinessRequest): Promise<Business> {
-  return apiFetch<Business>("/v1/businesses", {
+/** POST /v1/applications — crée une application (Bearer). */
+export function createApplication(req: CreateApplicationRequest): Promise<Application> {
+  return apiFetch<Application>("/v1/applications", {
     method: "POST",
     body: JSON.stringify(req),
   });
 }
 
-/** GET /v1/businesses/{businessId} — une entreprise précise (Bearer). */
-export function getBusiness(businessId: string): Promise<Business> {
-  return apiFetch<Business>(`/v1/businesses/${encodeURIComponent(businessId)}`);
+/** GET /v1/applications/{id} — une application précise (Bearer). */
+export function getApplication(id: string): Promise<Application> {
+  return apiFetch<Application>(`/v1/applications/${encodeURIComponent(id)}`);
 }
 
-export type CycleVie = "ACTIVE" | "SUSPENDUE" | "FERMEE";
+/** PUT /v1/applications/{id} — renomme l'application (Bearer). */
+export function renameApplication(id: string, nom: string): Promise<Application> {
+  return apiFetch<Application>(`/v1/applications/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: JSON.stringify({ nom }),
+  });
+}
 
-/** PUT /v1/businesses/{businessId}/lifecycle — suspend, ferme ou rouvre l'organisation kernel. */
-export function changerCycleVie(businessId: string, cycleVie: CycleVie): Promise<Business> {
-  return apiFetch<Business>(`/v1/businesses/${encodeURIComponent(businessId)}/lifecycle`, {
+/** DELETE /v1/applications/{id} — archive (ferme définitivement) l'application (Bearer). */
+export function archiveApplication(id: string): Promise<void> {
+  return apiFetch<void>(`/v1/applications/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/** POST /v1/applications/{id}/approve — approuve l'organisation kernel de l'application (Bearer). */
+export function approveApplication(id: string): Promise<Application> {
+  return apiFetch<Application>(`/v1/applications/${encodeURIComponent(id)}/approve`, { method: "POST" });
+}
+
+/** PUT /v1/applications/{id}/lifecycle — suspend, ferme ou rouvre l'application (Bearer). */
+export function changeLifecycle(id: string, cycleVie: CycleVie): Promise<Application> {
+  return apiFetch<Application>(`/v1/applications/${encodeURIComponent(id)}/lifecycle`, {
     method: "PUT",
     body: JSON.stringify({ cycleVie }),
+  });
+}
+
+// ─── Contrat technique (URLs de callback + clé publique) ────────────────────
+
+export type Contract = {
+  entrepriseId: string;
+  clePublique: string;
+  callbackUrl: string | null;
+  successUrl: string | null;
+  errorUrl: string | null;
+  cancelUrl: string | null;
+  mettreAJourLe: string | null;
+};
+
+export type ContractInput = {
+  callbackUrl?: string | null;
+  successUrl?: string | null;
+  errorUrl?: string | null;
+  cancelUrl?: string | null;
+};
+
+/** GET /v1/applications/{id}/contract — contrat technique de l'application (Bearer). */
+export function getContract(id: string): Promise<Contract> {
+  return apiFetch<Contract>(`/v1/applications/${encodeURIComponent(id)}/contract`);
+}
+
+/** PUT /v1/applications/{id}/contract — remplace les URLs du contrat (les absentes sont effacées). */
+export function updateContract(id: string, input: ContractInput): Promise<Contract> {
+  return apiFetch<Contract>(`/v1/applications/${encodeURIComponent(id)}/contract`, {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+// ─── Profil (fiche produit : identité et branding de l'application) ─────────
+
+export type Environnement = "DEVELOPPEMENT" | "TEST" | "PRODUCTION";
+
+export type Profile = {
+  entrepriseId: string;
+  description: string | null;
+  logoUrl: string | null;
+  couleur: string | null;
+  supportEmail: string | null;
+  siteWebUrl: string | null;
+  environnement: Environnement;
+  mettreAJourLe: string | null;
+};
+
+export type ProfileInput = {
+  description?: string | null;
+  logoUrl?: string | null;
+  couleur?: string | null;
+  supportEmail?: string | null;
+  siteWebUrl?: string | null;
+  environnement?: Environnement | null;
+};
+
+/** GET /v1/applications/{id}/profile — profil de l'application (Bearer). */
+export function getProfile(id: string): Promise<Profile> {
+  return apiFetch<Profile>(`/v1/applications/${encodeURIComponent(id)}/profile`);
+}
+
+/** PUT /v1/applications/{id}/profile — met à jour le profil de l'application (Bearer). */
+export function updateProfile(id: string, input: ProfileInput): Promise<Profile> {
+  return apiFetch<Profile>(`/v1/applications/${encodeURIComponent(id)}/profile`, {
+    method: "PUT",
+    body: JSON.stringify(input),
   });
 }
 
@@ -884,9 +1031,9 @@ export type OperationTrace = {
   resoluLe: string | null;
 };
 
-/** GET /v1/businesses/{businessId}/traces — traces d'opérations (Bearer). */
+/** GET /v1/applications/{businessId}/traces — traces d'opérations (Bearer). */
 export function listTraces(businessId: string): Promise<OperationTrace[]> {
-  return apiFetch<OperationTrace[]>(`/v1/businesses/${encodeURIComponent(businessId)}/traces`);
+  return apiFetch<OperationTrace[]>(`/v1/applications/${encodeURIComponent(businessId)}/traces`);
 }
 
 // ─── Journal détaillé des requêtes (Audit / Requêtes) ────────────────────────
@@ -894,7 +1041,11 @@ export function listTraces(businessId: string): Promise<OperationTrace[]> {
 // Core) et APP (requêtes propres du backend du développeur, rapportées via /v1/telemetry/requests).
 // Seules KNL_CORE et BUSINESS_CORE (runtime) sont facturables.
 
+/** Catégorie brute stockée côté backend (valeur d'une ligne). Côté dev, KNL_CORE et BUSINESS_CORE sont
+ * présentées comme une seule et même chose (« API Business Core ») — le Kernel n'est jamais distingué. */
 export type CategorieRequete = "KNL_CORE" | "BUSINESS_CORE" | "APP";
+/** Buckets exposés au développeur : « API » (tout ce qui consomme Business Core) ou « APP » (requêtes propres). */
+export type BucketRequete = "API" | "APP";
 export type PeriodeRequete = "JOUR" | "SEMAINE" | "MOIS";
 export type StatutRequete = "OK" | "ERREUR";
 
@@ -917,7 +1068,10 @@ export type RequeteLogPage = {
 };
 
 export type RequeteFiltres = {
-  categorie?: CategorieRequete | null;
+  /** null = tout ; "API" = requêtes consommant Business Core ; "APP" = requêtes propres de l'app. */
+  categorie?: BucketRequete | null;
+  /** null = toutes les applications ; sinon filtre sur une application précise. */
+  applicationId?: string | null;
   methode?: string | null;
   periode?: PeriodeRequete | null;
   statut?: StatutRequete | null;
@@ -925,13 +1079,14 @@ export type RequeteFiltres = {
   recherche?: string | null;
 };
 
-/** GET /v1/requetes — journal détaillé, filtrable (catégorie/méthode/période/statut/facturable), paginé (Bearer). */
+/** GET /v1/requetes — journal détaillé, filtrable (application/bucket/méthode/période/statut), paginé (Bearer). */
 export function listRequetes(
   filtres: RequeteFiltres = {},
   page: number = 0,
   taille: number = 25
 ): Promise<RequeteLogPage> {
   const params = new URLSearchParams();
+  if (filtres.applicationId) params.set("applicationId", filtres.applicationId);
   if (filtres.categorie) params.set("categorie", filtres.categorie);
   if (filtres.methode) params.set("methode", filtres.methode);
   if (filtres.periode) params.set("periode", filtres.periode);
@@ -967,6 +1122,7 @@ export type AdminOverview = {
   nbEntreprises: number;
   requetesBusinessCore: number;
   requetesKernelCore: number;
+  nbErreursMois: number;
   repartitionPlans: AdminPlanCount[];
 };
 
@@ -981,12 +1137,14 @@ export type AdminDeveloperRow = {
   plan: string;
   status: string;
   createdAt: string;
-  nbEntreprises: number;
+  nbApplications: number;
   nbClesActives: number;
   consoMois: number;
   quota: number;
   illimite: boolean;
   pctConso: number;
+  nbErreursMois: number;
+  tempsReponseMoyenMs: number | null;
 };
 
 /** GET /v1/admin/developers — liste des développeurs avec plan, statut, conso. */
@@ -994,24 +1152,32 @@ export function adminDevelopers(): Promise<AdminDeveloperRow[]> {
   return apiFetch<AdminDeveloperRow[]>("/v1/admin/developers");
 }
 
-export type AdminEntrepriseRow = { id: string; nom: string; numeroVersion: number; cycleVie: string };
+/** Application d'un développeur — aligné sur ApplicationDuDeveloperRow (backend). */
+export type AdminApplicationRow = {
+  id: string;
+  nom: string;
+  numeroVersion: number;
+  cycleVie: string;
+  callbackUrl: string | null;
+};
 
+/** Clé API — aligné sur CleRow (backend : applicationId, pas entrepriseId). */
 export type AdminCleRow = {
   id: string;
   nom: string;
   status: string;
-  entrepriseId: string;
+  applicationId: string | null;
   createdAt: string | null;
   lastUsedAt: string | null;
 };
 
 export type AdminDeveloperDetail = {
   resume: AdminDeveloperRow;
-  entreprises: AdminEntrepriseRow[];
+  applications: AdminApplicationRow[];
   cles: AdminCleRow[];
 };
 
-/** GET /v1/admin/developers/{id} — détail d'un développeur (entreprises + clés). */
+/** GET /v1/admin/developers/{id} — détail d'un développeur (applications + clés). */
 export function adminDeveloperDetail(id: string): Promise<AdminDeveloperDetail> {
   return apiFetch<AdminDeveloperDetail>(`/v1/admin/developers/${encodeURIComponent(id)}`);
 }
@@ -1060,24 +1226,44 @@ export function adminTrack(
   );
 }
 
-export type AdminPricingRow = { code: string; quotaMensuel: number; prixMensuel: number; devise: string; illimite: boolean };
+export type AdminPricingRow = {
+  code: string;
+  libelle: string | null;
+  quotaMensuel: number;
+  prixMensuel: number;
+  devise: string;
+  illimite: boolean;
+  applicationsMax: number;
+  applicationsIllimite: boolean;
+};
 
 /** GET /v1/admin/pricing — tarification courante de tous les plans. */
 export function adminPricing(): Promise<AdminPricingRow[]> {
   return apiFetch<AdminPricingRow[]>("/v1/admin/pricing");
 }
 
-/** POST /v1/admin/pricing/{code} — l'administrateur fixe le prix/quota/devise d'un plan (effet réel, persisté). */
+/**
+ * POST /v1/admin/pricing/{code} — crée (si le code n'existe pas) ou modifie un forfait :
+ * libellé / prix / quota / devise / limite d'applications. Persisté, effet immédiat.
+ * applicationsMax < 0 (ou omis) = illimité.
+ */
 export function adminDefinirTarif(
   code: string,
   quotaMensuel: number,
   prixMensuel: number,
-  devise: string
+  devise: string,
+  applicationsMax = -1,
+  libelle: string | null = null
 ): Promise<void> {
   return apiFetch<void>(`/v1/admin/pricing/${encodeURIComponent(code)}`, {
     method: "POST",
-    body: JSON.stringify({ quotaMensuel, prixMensuel, devise }),
+    body: JSON.stringify({ quotaMensuel, prixMensuel, devise, applicationsMax, libelle }),
   });
+}
+
+/** DELETE /v1/admin/pricing/{code} — supprime un forfait (refusé pour FREE ou s'il a des abonnés). */
+export function adminDeletePlan(code: string): Promise<void> {
+  return apiFetch<void>(`/v1/admin/pricing/${encodeURIComponent(code)}`, { method: "DELETE" });
 }
 
 export type AdminPlanLigne = {
@@ -1102,6 +1288,106 @@ export function adminBilling(): Promise<AdminBillingSummary> {
   return apiFetch<AdminBillingSummary>("/v1/admin/billing");
 }
 
+export type AdminPeriode = "JOUR" | "SEMAINE" | "MOIS" | "ANNEE";
+
+export type AdminTimeseriesPoint = { label: string; total: number; facturables: number; erreurs: number };
+
+/** GET /v1/admin/stats/requests-timeseries — évolution des requêtes (réelle) selon la période. */
+export function adminRequestsTimeseries(periode: AdminPeriode): Promise<AdminTimeseriesPoint[]> {
+  return apiFetch<AdminTimeseriesPoint[]>(`/v1/admin/stats/requests-timeseries?periode=${periode}`);
+}
+
+export type AdminTopApp = { id: string; nom: string; developerEmail: string; requetes: number };
+
+/** GET /v1/admin/stats/top-applications — applications les plus sollicitées (réel) sur la période. */
+export function adminTopApplications(periode: AdminPeriode, limite = 5): Promise<AdminTopApp[]> {
+  return apiFetch<AdminTopApp[]>(`/v1/admin/stats/top-applications?periode=${periode}&limite=${limite}`);
+}
+
+export type AdminActivityItem = { type: string; label: string; detail: string; at: string | null };
+
+/** GET /v1/admin/stats/activity — flux des derniers événements réels de la plateforme. */
+export function adminActivity(limite = 12): Promise<AdminActivityItem[]> {
+  return apiFetch<AdminActivityItem[]>(`/v1/admin/stats/activity?limite=${limite}`);
+}
+
+export type AdminApplicationGlobal = {
+  id: string;
+  nom: string;
+  numeroVersion: number;
+  cycleVie: string;
+  callbackUrl: string | null;
+  developerId: string;
+  developerEmail: string;
+};
+
+/** GET /v1/admin/applications — toutes les applications de la plateforme (avec leur développeur). */
+export function adminApplications(): Promise<AdminApplicationGlobal[]> {
+  return apiFetch<AdminApplicationGlobal[]>("/v1/admin/applications");
+}
+
+export type AdminTraficRow = {
+  id: string;
+  developerEmail: string;
+  applicationNom: string | null;
+  categorie: string;
+  methode: string;
+  endpoint: string;
+  statutHttp: number;
+  dureeMs: number;
+  facturable: boolean;
+  creeLe: string;
+};
+
+export type AdminTraficPage = { items: AdminTraficRow[]; total: number; page: number; taille: number };
+
+export type AdminTraficFiltres = {
+  developer?: string;
+  application?: string;
+  facturable?: boolean;
+  statut?: "OK" | "ERREUR";
+  periode?: "1h" | "24h" | "7j" | "30j";
+  recherche?: string;
+  page?: number;
+  taille?: number;
+};
+
+/** GET /v1/admin/traffic — flux global réel de toutes les requêtes de la plateforme, filtrable. */
+export function adminTrafic(f: AdminTraficFiltres = {}): Promise<AdminTraficPage> {
+  const p = new URLSearchParams();
+  if (f.developer) p.set("developer", f.developer);
+  if (f.application) p.set("application", f.application);
+  if (f.facturable != null) p.set("facturable", String(f.facturable));
+  if (f.statut) p.set("statut", f.statut);
+  if (f.periode) p.set("periode", f.periode);
+  if (f.recherche && f.recherche.trim()) p.set("recherche", f.recherche.trim());
+  p.set("page", String(f.page ?? 0));
+  p.set("taille", String(f.taille ?? 30));
+  return apiFetch<AdminTraficPage>(`/v1/admin/traffic?${p.toString()}`);
+}
+
+export type AdminTransactionRow = {
+  id: string;
+  developerEmail: string;
+  planFrom: string;
+  planTo: string;
+  montant: number;
+  devise: string;
+  statut: string;
+  createdAt: string | null;
+  paymentReference: string | null;
+};
+
+/** GET /v1/admin/transactions — achats de forfait réels (filtre statut : EN_ATTENTE/CONFIRME/REFUSE). */
+export function adminTransactions(statut?: string): Promise<AdminTransactionRow[]> {
+  return apiFetch<AdminTransactionRow[]>(`/v1/admin/transactions${statut ? `?statut=${statut}` : ""}`);
+}
+
+/** GET /v1/admin/stats/revenue-timeseries — revenus encaissés (confirmés) selon la période. */
+export function adminRevenueTimeseries(periode: AdminPeriode): Promise<AdminTimeseriesPoint[]> {
+  return apiFetch<AdminTimeseriesPoint[]>(`/v1/admin/stats/revenue-timeseries?periode=${periode}`);
+}
+
 /** POST /v1/admin/developers/{id}/block — suspend un développeur (ses clés cessent de marcher). */
 export function adminBlockDeveloper(id: string): Promise<void> {
   return apiFetch<void>(`/v1/admin/developers/${encodeURIComponent(id)}/block`, { method: "POST" });
@@ -1115,4 +1401,17 @@ export function adminUnblockDeveloper(id: string): Promise<void> {
 /** POST /v1/admin/keys/{id}/revoke — révoque une clé API (définitif). */
 export function adminRevokeKey(id: string): Promise<void> {
   return apiFetch<void>(`/v1/admin/keys/${encodeURIComponent(id)}/revoke`, { method: "POST" });
+}
+
+/** POST /v1/admin/developers/{id}/plan — force le forfait d'un développeur (effet immédiat). */
+export function adminChangeDeveloperPlan(id: string, plan: string): Promise<void> {
+  return apiFetch<void>(`/v1/admin/developers/${encodeURIComponent(id)}/plan`, {
+    method: "POST",
+    body: JSON.stringify({ plan }),
+  });
+}
+
+/** DELETE /v1/admin/developers/{id} — supprime un développeur (refusé s'il reste des clés actives). */
+export function adminDeleteDeveloper(id: string): Promise<void> {
+  return apiFetch<void>(`/v1/admin/developers/${encodeURIComponent(id)}`, { method: "DELETE" });
 }

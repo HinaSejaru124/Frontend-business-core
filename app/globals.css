@@ -37,9 +37,39 @@ body {
     letter-spacing: -0.02em;
     font-weight: 700;
   }
-  :focus-visible {
+  /* Focus clavier — conservé pour l'accessibilité, mais dessiné proprement.
+     Auparavant un `outline` unique de 2px s'appliquait à TOUT : sur un lien inline ou un bouton
+     arrondi, il traçait un rectangle net et décalé qui donnait l'impression d'une « boîte » autour
+     de l'élément au clic. On distingue désormais trois familles, et les coins sont arrondis pour
+     épouser la forme réelle des éléments.
+     Les composants Button/ButtonLink neutralisent cet outline (focus-visible:outline-none) au profit
+     d'un `ring` en box-shadow, qui suit exactement leur border-radius. */
+  /* Filet de sécurité anti-débordement horizontal.
+     `clip` (et non `hidden`) : `hidden` transformerait <body> en conteneur de défilement et casserait
+     tous les `position: sticky` (navbar, sommaires, en-têtes de console). `clip` coupe le dépassement
+     sans créer de conteneur de défilement. Les causes racines sont corrigées côté composants
+     (min-w-0 sur les blocs de code) ; ceci ne fait qu'empêcher qu'un futur oubli casse la page. */
+  body {
+    overflow-x: clip;
+  }
+
+  a:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #1b4df5;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  button:focus-visible {
     outline: 2px solid #1b4df5;
     outline-offset: 2px;
+    border-radius: 8px;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #1b4df5;
+    outline-offset: 1px;
   }
 }
 
@@ -127,6 +157,16 @@ body {
   .navlink:hover::after,
   .navlink[data-active="true"]::after {
     transform: scaleX(1);
+  }
+  /* Retour au clic : le lien se teinte franchement et le soulignement se déploie — on « sent » le
+     clic, au lieu de ne voir qu'un cadre de focus apparaître. */
+  .navlink:active {
+    color: #163fcc;
+    transform: translateY(1px) scale(0.97);
+  }
+  .navlink:active::after {
+    transform: scaleX(1);
+    background: #163fcc;
   }
 
   /* Curseur clignotant (effet frappe) */

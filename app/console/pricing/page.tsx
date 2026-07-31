@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   getDashboard,
@@ -13,6 +14,7 @@ import {
   type UpgradeResult,
 } from "@/lib/api";
 import { Button } from "@/components/Button";
+import PlanCard from "@/components/PlanCard";
 import DonutChart from "@/components/DonutChart";
 import { useAuth } from "@/lib/auth-context";
 import { cn } from "@/lib/cn";
@@ -332,10 +334,10 @@ export default function ConsolePricingPage() {
       {d && (
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="border border-line bg-white p-6">
-            <h2 className="font-display text-lg font-semibold text-ink">Requêtes par entreprise / clé</h2>
-            <p className="mt-1 text-sm text-muted">Sur les 30 derniers jours — une clé active par entreprise.</p>
+            <h2 className="font-display text-lg font-semibold text-ink">Requêtes par application / clé</h2>
+            <p className="mt-1 text-sm text-muted">Sur les 30 derniers jours — une clé active par application.</p>
             <div className="mt-5">
-              <DonutChart slices={d.topEntreprises.map((e) => ({ label: e.nom, value: e.total }))} />
+              <DonutChart slices={d.topApplications.map((e) => ({ label: e.nom, value: e.total }))} />
             </div>
           </div>
 
@@ -379,62 +381,30 @@ export default function ConsolePricingPage() {
           paiement est confirmé.
         </p>
         <div className="mt-5 grid gap-5 md:grid-cols-3">
-          {plans.map((p) => {
-            const actuel = planCourant === p.code;
-            return (
-              <div
-                key={p.code}
-                className={cn(
-                  "flex flex-col border bg-white p-6",
-                  actuel ? "border-brand shadow-card" : "border-line"
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-display text-lg font-bold text-ink">{p.code}</span>
-                  {actuel && (
-                    <span className="border border-brand/35 bg-brand/5 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-brand">
-                      Actuel
-                    </span>
-                  )}
-                </div>
-                <div className="mt-3 font-display text-2xl font-bold text-ink">
-                  {p.illimite ? "Illimité" : `${fmt(p.quotaMensuel)}`}
-                  {!p.illimite && (
-                    <span className="text-sm font-normal text-muted"> req/mois</span>
-                  )}
-                </div>
-                <div className="mt-1 text-xs text-muted">
-                  {p.prixMensuel > 0 ? `${fmt(p.prixMensuel)} ${p.devise}/mois` : "Gratuit"}
-                </div>
-                <div className="mt-5 flex-1" />
-                {actuel ? (
-                  <Button variant="secondary" size="sm" disabled className="w-full">
-                    Votre plan
-                  </Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    className="w-full"
-                    disabled={enCours !== null}
-                    onClick={() => demarrerUpgrade(p.code)}
-                  >
-                    {enCours === p.code ? "Ouverture…" : `Passer à ${p.code}`}
-                  </Button>
-                )}
-              </div>
-            );
-          })}
+          {plans.map((p) => (
+            <PlanCard
+              key={p.code}
+              plan={p}
+              actuel={planCourant === p.code}
+              enCours={enCours === p.code}
+              onChoisir={demarrerUpgrade}
+            />
+          ))}
         </div>
       </div>
 
-      {/* Modale : numéro mobile money du payeur avant d'ouvrir le paiement */}
-      {modalPlan && (
+      {/* Modale : numéro mobile money du payeur avant d'ouvrir le paiement.
+          Même traitement visuel que UpgradeModal (tableau de bord) : rendue via portail sur
+          <body> pour couvrir sidebar et barre supérieure, fond assombri ET flouté, z-index au-dessus
+          de tout. Auparavant cette modale-ci restait dans le flux de la page (z-50, bg-black/40, sans
+          flou) : l'application restait nette derrière, d'où l'incohérence entre les deux écrans. */}
+      {modalPlan && typeof document !== "undefined" && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-[200] grid place-items-center bg-ink/60 p-4 backdrop-blur-md"
           onClick={() => enCours === null && setModalPlan(null)}
         >
           <div
-            className="w-full max-w-sm border border-line bg-white p-6 shadow-card"
+            className="w-full max-w-sm border border-line bg-white p-6 shadow-glow"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="font-display text-lg font-bold text-ink">Passer au plan {modalPlan}</h3>
@@ -475,7 +445,8 @@ export default function ConsolePricingPage() {
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

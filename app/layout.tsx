@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Roboto, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SiteChrome from "@/components/SiteChrome";
 import { AuthProvider } from "@/lib/auth-context";
 
-// Une SEULE famille pour toute l'UI (titres + texte) : Plus Jakarta Sans, ronde et lisible,
-// comme la maquette. La hiérarchie se fait au poids/à la couleur, pas en changeant de police.
-const jakarta = Plus_Jakarta_Sans({
+// Typographie alignée sur https://accounting.yowyob.com (exigence fonctionnelle) : cet ERP Yowyob
+// sert Roboto en police d'interface et Geist Mono en monospace. Toute l'application repose désormais
+// sur ce couple — auparavant Plus Jakarta Sans / JetBrains Mono.
+// La hiérarchie reste faite au POIDS et à la couleur (titres en gras, texte courant en 400), pas en
+// changeant de famille : le 900 est chargé pour que les grands titres gardent leur présence, Roboto
+// étant moins large que Plus Jakarta Sans à poids égal.
+const sans = Roboto({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "700", "900"],
   variable: "--font-sans",
   display: "swap",
 });
 // Monospace RÉSERVÉE au code et aux identifiants techniques — jamais aux titres/labels d'UI.
-const mono = JetBrains_Mono({
+const mono = Geist_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-mono",
@@ -28,7 +32,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${jakarta.variable} ${mono.variable}`}>
+    <html lang="fr" className={`${sans.variable} ${mono.variable}`}>
       <body className="flex min-h-screen flex-col bg-white font-sans text-body antialiased">
         <AuthProvider>
           <SiteChrome>{children}</SiteChrome>

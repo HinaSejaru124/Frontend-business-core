@@ -1,0 +1,1165 @@
+[
+{
+"t": "p",
+"x": "Yowyob Business Core"
+},
+{
+"t": "p",
+"x": "A YOWYOB SYSTEM / UN SYSTÈME YOWYOB"
+},
+{
+"t": "p",
+"x": "AVIS DE CONFIDENTIALITÉ ET DE PROTECTION DES DONNÉES"
+},
+{
+"t": "p",
+"x": "PRIVACY AND PERSONAL DATA PROTECTION NOTICE"
+},
+{
+"t": "p",
+"x": "Comptes développeurs, tenants, modèles métier, opérations, transactions, traces, API et intégrations"
+},
+{
+"t": "p",
+"x": "Developer accounts, tenants, business models, operations, transactions, traces, APIs and integrations"
+},
+{
+"t": "p",
+"x": "IMPORTANT / IMPORTANT — La nature des données traitées dépend fortement du métier configuré par l’Organisation. Business Core peut traiter pour son compte des données ordinaires ou sensibles; l’Organisation doit limiter les champs, documenter les finalités et conclure l’accord de traitement requis. / The nature of processed data depends heavily on the Organisation’s configured business. Business Core may process ordinary or sensitive data on its behalf; the Organisation must minimise fields, document purposes and enter the required processing agreement."
+},
+{
+"t": "h",
+"n": 2,
+"x": "Contrôle du document / Document control"
+},
+{
+"t": "p",
+"x": "Champ / Field"
+},
+{
+"t": "p",
+"x": "Valeur / Value"
+},
+{
+"t": "p",
+"x": "Statut / Status"
+},
+{
+"t": "p",
+"x": "Bêta publiée / Published Beta"
+},
+{
+"t": "p",
+"x": "Version"
+},
+{
+"t": "p",
+"x": "1.0"
+},
+{
+"t": "p",
+"x": "Date"
+},
+{
+"t": "p",
+"x": "29 juillet 2026 / 29 July 2026"
+},
+{
+"t": "p",
+"x": "Éditeur / Publisher"
+},
+{
+"t": "p",
+"x": "Yowyob Inc. Ltd"
+},
+{
+"t": "p",
+"x": "Système / System"
+},
+{
+"t": "p",
+"x": "Yowyob Business Core"
+},
+{
+"t": "p",
+"x": "Document"
+},
+{
+"t": "p",
+"x": "Privacy and Personal Data Protection Notice"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Périmètre du système / System scope"
+},
+{
+"t": "p",
+"x": "Site public, documentation, console, API REST, Swagger/OpenAPI, webhooks, support, facturation, logs de sécurité et applications intégrées / Public site, documentation, console, REST API, Swagger/OpenAPI, webhooks, support, billing, security logs and integrated applications"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Principales références juridiques / Main legal references"
+},
+{
+"t": "p",
+"x": "Français"
+},
+{
+"t": "p",
+"x": "Loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel au Cameroun et textes d’application applicables."
+},
+{
+"t": "p",
+"x": "Loi n° 2010/021 du 21 décembre 2010 régissant le commerce électronique et décret n° 2011/1521/PM du 15 juin 2011."
+},
+{
+"t": "p",
+"x": "Loi n° 2010/012 du 21 décembre 2010 relative à la cybersécurité et à la cybercriminalité, ainsi que réglementation des communications électroniques."
+},
+{
+"t": "p",
+"x": "Actes uniformes OHADA et règles camerounaises applicables aux contrats, sociétés, preuve, comptabilité, fiscalité, consommation, publicité, concurrence et propriété intellectuelle."
+},
+{
+"t": "p",
+"x": "Réglementations CEMAC/BEAC/COBAC relatives aux paiements, à la monnaie électronique et à la lutte contre le blanchiment lorsque des fonctions réglementées sont effectivement activées."
+},
+{
+"t": "p",
+"x": "English"
+},
+{
+"t": "p",
+"x": "Law No. 2024/017 of 23 December 2024 relating to personal data protection in Cameroon and applicable implementing instruments."
+},
+{
+"t": "p",
+"x": "Law No. 2010/021 of 21 December 2010 governing electronic commerce and Decree No. 2011/1521/PM of 15 June 2011."
+},
+{
+"t": "p",
+"x": "Law No. 2010/012 of 21 December 2010 on cybersecurity and cybercrime, together with electronic communications regulation."
+},
+{
+"t": "p",
+"x": "Applicable OHADA Uniform Acts and Cameroonian rules on contracts, companies, evidence, accounting, tax, consumer protection, advertising, competition and intellectual property."
+},
+{
+"t": "p",
+"x": "Applicable CEMAC/BEAC/COBAC payment, electronic-money and anti-money-laundering rules where regulated functions are actually enabled."
+},
+{
+"t": "p",
+"x": "Réserve / Qualification — Cette liste est indicative et ne remplace pas l’analyse des lois sectorielles, du pays de l’utilisateur, de l’activité configurée ou des traitements effectivement réalisés. / This list is indicative and does not replace analysis of sector-specific law, the user’s country, the configured activity or the processing actually performed."
+},
+{
+"t": "h",
+"n": 2,
+"x": "PARTIE I — FRANÇAIS"
+},
+{
+"t": "p",
+"x": "Entrée en vigueur : 29 juillet 2026"
+},
+{
+"t": "h",
+"n": 2,
+"x": "1. Qui traite les données ?"
+},
+{
+"t": "p",
+"x": "Yowyob Inc. Ltd est responsable du traitement pour la création des comptes, la sécurité globale, la facturation, le support, la prévention des abus, la conformité et l’administration du service."
+},
+{
+"t": "p",
+"x": "Pour les données métier introduites par une Organisation, celle-ci est généralement responsable du traitement et Yowyob agit comme sous-traitant, sous réserve des traitements distincts décrits dans le contrat. Un intégrateur peut être sous-traitant de l’Organisation."
+},
+{
+"t": "h",
+"n": 2,
+"x": "2. Personnes concernées"
+},
+{
+"t": "p",
+"x": "Administrateurs, développeurs, intégrateurs, employés, prestataires, utilisateurs finaux, clients, fournisseurs, bénéficiaires, acteurs métier, personnes figurant dans les opérations, contacts de facturation et personnes de support."
+},
+{
+"t": "p",
+"x": "Business Core n’est pas conçu pour collecter indiscriminément des personnes sans relation avec le service configuré."
+},
+{
+"t": "h",
+"n": 2,
+"x": "3. Catégories de données"
+},
+{
+"t": "p",
+"x": "Identité et compte : nom, email, téléphone, organisation, rôle, langue, pays, identifiants, MFA et préférences."
+},
+{
+"t": "p",
+"x": "Tenant et configuration : identifiants, environnements, types, offres, acteurs, règles, opérations, transactions, paramètres, versions et métadonnées."
+},
+{
+"t": "p",
+"x": "Technique : clés hachées ou références, JWT, IP, appareil, navigateur, endpoint, horodatage, latence, code, erreur, corrélation, webhook, quota et événements de sécurité."
+},
+{
+"t": "p",
+"x": "Commercial et support : formule, facture, paiement, contrat, ticket, diagnostic, conversation et pièces transmises."
+},
+{
+"t": "p",
+"x": "Données métier : toutes catégories licitement définies par l’Organisation, potentiellement incluant coordonnées, transactions, localisation, emploi, santé ou autres données sensibles lorsque le domaine le justifie."
+},
+{
+"t": "h",
+"n": 2,
+"x": "4. Données sensibles et secteurs réglementés"
+},
+{
+"t": "p",
+"x": "L’Organisation évite les données sensibles sauf nécessité documentée, base juridique, minimisation, contrôle d’accès, rétention et analyse de risque. Les champs libres ne doivent pas servir de dépôt général de documents sensibles."
+},
+{
+"t": "p",
+"x": "Les données médicales, biométriques, financières, judiciaires, de mineurs, de localisation précise ou révélant opinions ou vulnérabilités exigent des garanties renforcées et parfois des autorisations ou analyses d’impact."
+},
+{
+"t": "h",
+"n": 2,
+"x": "5. Sources"
+},
+{
+"t": "p",
+"x": "Directement auprès des utilisateurs; auprès de l’Organisation et de ses applications; du Kernel et services Yowyob autorisés; d’intégrations, webhooks, appareils, fournisseurs techniques, paiements et sources légalement accessibles; ou générées par les opérations et journaux."
+},
+{
+"t": "p",
+"x": "L’Organisation informe les personnes lorsque les données ne sont pas obtenues directement, selon les exceptions légales."
+},
+{
+"t": "h",
+"n": 2,
+"x": "6. Finalités"
+},
+{
+"t": "p",
+"x": "Fournir comptes, tenants, modèles, versionnement, opérations, transactions, audit, API, documentation, support, facturation, sécurité, sauvegarde, continuité, prévention de fraude et respect des obligations."
+},
+{
+"t": "p",
+"x": "Pour le compte de l’Organisation : exécuter le métier déclaré, appliquer les règles, orchestrer les services, produire les traces, gérer les droits et restituer les données selon ses instructions licites."
+},
+{
+"t": "h",
+"n": 2,
+"x": "7. Bases juridiques"
+},
+{
+"t": "p",
+"x": "Contrat et mesures précontractuelles; obligations légales; intérêts légitimes de sécurité, prévention de fraude, administration et amélioration proportionnée; consentement lorsque requis; et bases particulières définies par l’Organisation pour ses données métier."
+},
+{
+"t": "p",
+"x": "Le consentement n’est pas utilisé artificiellement lorsque le traitement est nécessaire au contrat ou à une obligation. Son retrait ne remet pas en cause le traitement antérieur licite."
+},
+{
+"t": "h",
+"n": 2,
+"x": "8. Multi-tenant, isolation et accès"
+},
+{
+"t": "p",
+"x": "Les données sont logiquement séparées par tenant, notamment au moyen de RLS et contrôles d’autorisation. Les accès transversaux sont limités aux fonctions techniques, sécurité, support ou obligations autorisées et sont journalisés selon le risque."
+},
+{
+"t": "p",
+"x": "L’Organisation configure ses rôles et évite de donner à un intégrateur ou support plus de données que nécessaire."
+},
+{
+"t": "h",
+"n": 2,
+"x": "9. Modèles, règles et configuration"
+},
+{
+"t": "p",
+"x": "Les modèles et règles peuvent révéler la stratégie, les pratiques, les prix, les contraintes et l’organisation interne d’une entreprise. Ils sont traités comme données d’entreprise confidentielles, même lorsqu’ils ne sont pas des données personnelles."
+},
+{
+"t": "p",
+"x": "Les commentaires, noms de champs ou exemples ne doivent pas contenir de secrets ou données nominatives inutiles."
+},
+{
+"t": "h",
+"n": 2,
+"x": "10. Opérations, transactions et journaux"
+},
+{
+"t": "p",
+"x": "Les traces peuvent associer un acteur à une action, un résultat, une durée, une IP, un appareil et un identifiant de corrélation. Elles servent à exécuter, diagnostiquer, rapprocher, sécuriser et prouver les opérations."
+},
+{
+"t": "p",
+"x": "La surveillance ne doit pas devenir un contrôle individuel excessif. L’Organisation limite les destinataires, explique les usages disciplinaires éventuels et permet la contestation des erreurs."
+},
+{
+"t": "h",
+"n": 2,
+"x": "11. Profilage, automatisation et IA"
+},
+{
+"t": "p",
+"x": "Business Core peut appliquer des règles définies par l’Organisation ou proposer des anomalies, mappings et optimisations. L’Organisation documente la logique, les données, impacts, biais et recours lorsque des personnes sont affectées."
+},
+{
+"t": "p",
+"x": "Aucune décision juridique ou significative ne devrait reposer exclusivement sur une sortie automatisée non vérifiée lorsque le droit exige une intervention humaine."
+},
+{
+"t": "h",
+"n": 2,
+"x": "12. Données de développement, télémétrie et diagnostics"
+},
+{
+"t": "p",
+"x": "La télémétrie peut mesurer versions, endpoints, latence, erreurs, charge, disponibilité, quota et compatibilité. Les payloads sont évités ou masqués lorsque non nécessaires."
+},
+{
+"t": "p",
+"x": "Les tickets de support ne doivent pas contenir de clé, secret ou jeu de données complet. Yowyob peut demander un exemple minimisé ou un accès temporaire contrôlé."
+},
+{
+"t": "h",
+"n": 2,
+"x": "13. Destinataires"
+},
+{
+"t": "p",
+"x": "Personnel Yowyob autorisé; personnel autorisé de l’Organisation; intégrateurs; hébergeurs, sécurité, observabilité, support, messagerie, paiement et facturation; auditeurs et conseils; services Yowyob communs; autorités légalement habilitées."
+},
+{
+"t": "p",
+"x": "Chaque destinataire reçoit le minimum et est lié par un contrat, une obligation professionnelle ou la loi."
+},
+{
+"t": "h",
+"n": 2,
+"x": "14. Sous-traitants et intégrations"
+},
+{
+"t": "p",
+"x": "La liste opérationnelle des sous-traitants et emplacements est maintenue dans le registre ou contrat. Les nouveaux sous-traitants font l’objet des informations et objections prévues."
+},
+{
+"t": "p",
+"x": "Une intégration choisie par l’Organisation peut devenir un destinataire indépendant. Celle-ci vérifie ses conditions, sécurité, localisation et mécanismes de suppression."
+},
+{
+"t": "h",
+"n": 2,
+"x": "15. Transferts internationaux"
+},
+{
+"t": "p",
+"x": "Les données peuvent être hébergées ou accessibles hors du Cameroun lorsque nécessaire. Yowyob et l’Organisation évaluent pays, fournisseur, garanties contractuelles, chiffrement, accès public et autorisations applicables."
+},
+{
+"t": "p",
+"x": "Les transferts sont limités aux données, personnes et durées nécessaires; des copies locales ou mesures supplémentaires peuvent être imposées selon le risque."
+},
+{
+"t": "h",
+"n": 2,
+"x": "16. Durées de conservation"
+},
+{
+"t": "p",
+"x": "Comptes et contrats : pendant la relation puis obligations légales; modèles et données tenant : selon contrat et instruction; journaux de sécurité et opérations : durée proportionnée à l’audit, fraude, preuve et continuité; support : durée de résolution et preuve; sauvegardes : cycle contrôlé."
+},
+{
+"t": "p",
+"x": "Les durées réelles sont inscrites dans le registre et les données sont supprimées, anonymisées ou archivées avec accès restreint à l’échéance."
+},
+{
+"t": "h",
+"n": 2,
+"x": "17. Sécurité"
+},
+{
+"t": "p",
+"x": "Mesures possibles : chiffrement en transit et au repos selon risque, MFA, RLS, contrôle d’accès, séparation des environnements, rotation des clés, sauvegardes, surveillance, tests, gestion des vulnérabilités, pseudonymisation et journalisation."
+},
+{
+"t": "p",
+"x": "L’Organisation sécurise son code, ses appareils, dépôts, CI/CD, secrets, webhooks et exports. Aucun service n’est invulnérable."
+},
+{
+"t": "h",
+"n": 2,
+"x": "18. Violations de données"
+},
+{
+"t": "p",
+"x": "Les parties s’informent rapidement d’un incident pertinent, contiennent le risque, préservent les preuves, évaluent l’impact et effectuent les notifications à l’autorité et aux personnes lorsque requises."
+},
+{
+"t": "p",
+"x": "Les communications distinguent faits connus, hypothèses et actions, et sont mises à jour."
+},
+{
+"t": "h",
+"n": 2,
+"x": "19. Droits des personnes"
+},
+{
+"t": "p",
+"x": "Sous conditions : information, accès, rectification, effacement, limitation, opposition, portabilité, retrait du consentement, intervention humaine et réclamation."
+},
+{
+"t": "p",
+"x": "Une demande portant sur les données métier est généralement routée vers l’Organisation; privacy@yowyob.com peut assister au routage. Une vérification proportionnée d’identité peut être demandée."
+},
+{
+"t": "h",
+"n": 2,
+"x": "20. Demandes et responsabilités entre parties"
+},
+{
+"t": "p",
+"x": "L’Organisation tient son point de contact, répond dans les délais, donne des instructions complètes et informe Yowyob des restrictions ou litiges. Yowyob fournit l’assistance prévue et protège les droits de tiers, secrets et sécurité."
+},
+{
+"t": "p",
+"x": "Une demande ne doit pas conduire à supprimer une preuve nécessaire, une donnée de tiers ou un registre légal sans analyse."
+},
+{
+"t": "h",
+"n": 2,
+"x": "21. Export, portabilité, restitution et suppression"
+},
+{
+"t": "p",
+"x": "Selon contrat, l’Organisation peut exporter modèles, configurations, opérations et traces dans un format raisonnable. La portabilité ne garantit pas la compatibilité avec un autre moteur."
+},
+{
+"t": "p",
+"x": "À la fin, les données sont restituées ou supprimées selon instruction, sous réserve des obligations, sauvegardes cycliques et contentieux."
+},
+{
+"t": "h",
+"n": 2,
+"x": "22. Données hors du Cloud Yowyob"
+},
+{
+"t": "p",
+"x": "L’entité qui exporte vers ERP, CRM, data lake, tableur, terminal, email, sauvegarde, cloud, API, webhook ou prestataire devient responsable de cet environnement et de la propagation des droits."
+},
+{
+"t": "p",
+"x": "La suppression dans Business Core ne supprime pas automatiquement les copies externes."
+},
+{
+"t": "h",
+"n": 2,
+"x": "23. Privacy by design et analyse d’impact"
+},
+{
+"t": "p",
+"x": "Les nouveaux modèles minimisent les champs, séparent les rôles, limitent les durées, protègent les valeurs sensibles et prévoient preuve, contestation et mode manuel."
+},
+{
+"t": "p",
+"x": "Une analyse d’impact est envisagée pour profilage large, données sensibles, mineurs, surveillance systématique, interconnexion massive ou décisions significatives."
+},
+{
+"t": "h",
+"n": 2,
+"x": "24. Mineurs et personnes vulnérables"
+},
+{
+"t": "p",
+"x": "Business Core est une infrastructure professionnelle et ne vise pas directement les mineurs. Une Organisation qui les inclut applique autorisation, information adaptée, minimisation, absence de manipulation et sécurité renforcée."
+},
+{
+"t": "p",
+"x": "Les données de vulnérabilité ne servent pas à exclure, exploiter ou cibler injustement une personne."
+},
+{
+"t": "h",
+"n": 2,
+"x": "25. Cookies, SDK et identifiants"
+},
+{
+"t": "p",
+"x": "La notice Cookies & Ads décrit cookies, stockage local, PWA, SDK, télémétrie et choix. Les appels API reposent principalement sur authentification et journaux techniques, non sur des cookies publicitaires."
+},
+{
+"t": "h",
+"n": 2,
+"x": "26. Demandes des autorités et litiges"
+},
+{
+"t": "p",
+"x": "Yowyob vérifie la compétence et la portée des demandes officielles, limite la divulgation et informe l’Organisation lorsque permis. Les données litigieuses peuvent être conservées sous restriction."
+},
+{
+"t": "h",
+"n": 2,
+"x": "27. Modifications et contact"
+},
+{
+"t": "p",
+"x": "La notice est mise à jour lorsque finalités, rôles, technologies ou fournisseurs changent. Les changements substantiels sont communiqués par un canal approprié."
+},
+{
+"t": "p",
+"x": "Contacts : privacy@yowyob.com; legal@yowyob.com; support@yowyob.com. Portail : https://business-core.yowyob.com/."
+},
+{
+"t": "h",
+"n": 2,
+"x": "Annexe A — Cartographie synthétique"
+},
+{
+"t": "p",
+"x": "Traitement"
+},
+{
+"t": "p",
+"x": "Données principales"
+},
+{
+"t": "p",
+"x": "Rôle indicatif"
+},
+{
+"t": "p",
+"x": "Durée / contrôle"
+},
+{
+"t": "p",
+"x": "Compte et tenant"
+},
+{
+"t": "p",
+"x": "Identité, rôle, authentification"
+},
+{
+"t": "p",
+"x": "Yowyob responsable"
+},
+{
+"t": "p",
+"x": "Relation + obligations"
+},
+{
+"t": "p",
+"x": "Exécution métier"
+},
+{
+"t": "p",
+"x": "Payloads, acteurs, opérations"
+},
+{
+"t": "p",
+"x": "Organisation responsable; Yowyob sous-traitant"
+},
+{
+"t": "p",
+"x": "Instruction / contrat"
+},
+{
+"t": "p",
+"x": "Audit et sécurité"
+},
+{
+"t": "p",
+"x": "IP, trace, erreur, corrélation"
+},
+{
+"t": "p",
+"x": "Responsabilités distinctes ou partagées selon finalité"
+},
+{
+"t": "p",
+"x": "Proportionnée au risque"
+},
+{
+"t": "p",
+"x": "Facturation"
+},
+{
+"t": "p",
+"x": "Plan, usage, facture, paiement"
+},
+{
+"t": "p",
+"x": "Yowyob responsable"
+},
+{
+"t": "p",
+"x": "Fiscalité / preuve"
+},
+{
+"t": "p",
+"x": "Support"
+},
+{
+"t": "p",
+"x": "Ticket, diagnostic, pièces"
+},
+{
+"t": "p",
+"x": "Yowyob responsable ou sous-traitant selon contenu"
+},
+{
+"t": "p",
+"x": "Résolution + preuve"
+},
+{
+"t": "p",
+"x": "Intégrations"
+},
+{
+"t": "p",
+"x": "Webhooks, destinataires, payloads"
+},
+{
+"t": "p",
+"x": "Organisation / tiers"
+},
+{
+"t": "p",
+"x": "Selon intégration"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Annexe B — Garanties minimales pour données à risque"
+},
+{
+"t": "p",
+"x": "Risque"
+},
+{
+"t": "p",
+"x": "Garantie minimale"
+},
+{
+"t": "p",
+"x": "Responsable principal"
+},
+{
+"t": "p",
+"x": "Donnée sensible"
+},
+{
+"t": "p",
+"x": "Nécessité, base, chiffrement, accès restreint, DPIA"
+},
+{
+"t": "p",
+"x": "Organisation"
+},
+{
+"t": "p",
+"x": "Accès croisé tenant"
+},
+{
+"t": "p",
+"x": "RLS, tests d’autorisation, alertes, rotation"
+},
+{
+"t": "p",
+"x": "Yowyob + Intégrateur"
+},
+{
+"t": "p",
+"x": "Décision significative"
+},
+{
+"t": "p",
+"x": "Explication, qualité, recours, humain"
+},
+{
+"t": "p",
+"x": "Organisation"
+},
+{
+"t": "p",
+"x": "Export externe"
+},
+{
+"t": "p",
+"x": "Contrat, sécurité, rétention, propagation des droits"
+},
+{
+"t": "p",
+"x": "Exportateur"
+},
+{
+"t": "p",
+"x": "Support production"
+},
+{
+"t": "p",
+"x": "Accès temporaire, journalisé, minimisé"
+},
+{
+"t": "p",
+"x": "Yowyob + Organisation"
+},
+{
+"t": "h",
+"n": 2,
+"x": "PART II — ENGLISH"
+},
+{
+"t": "p",
+"x": "Effective date: 29 July 2026"
+},
+{
+"t": "h",
+"n": 2,
+"x": "1. Who processes the data?"
+},
+{
+"t": "p",
+"x": "Yowyob Inc. Ltd is controller for account creation, platform security, billing, support, abuse prevention, compliance and administration."
+},
+{
+"t": "p",
+"x": "For business data submitted by an Organisation, the Organisation is generally controller and Yowyob acts as processor, subject to separate processing described in the agreement."
+},
+{
+"t": "h",
+"n": 2,
+"x": "2. People concerned"
+},
+{
+"t": "p",
+"x": "Administrators, developers, integrators, staff, contractors, end users, customers, suppliers, beneficiaries, business actors, people appearing in operations, billing contacts and support users."
+},
+{
+"t": "h",
+"n": 2,
+"x": "3. Data categories"
+},
+{
+"t": "p",
+"x": "Identity and account data; tenant models and configuration; API and security telemetry; commercial, billing and support data; and any lawful domain data defined by the Organisation, potentially including sensitive categories where justified."
+},
+{
+"t": "h",
+"n": 2,
+"x": "4. Sensitive data and regulated sectors"
+},
+{
+"t": "p",
+"x": "Sensitive data is avoided unless necessary, lawful, minimised, access-controlled and risk-assessed. Health, biometric, financial, criminal, minor, precise-location or vulnerability data require enhanced safeguards."
+},
+{
+"t": "h",
+"n": 2,
+"x": "5. Sources"
+},
+{
+"t": "p",
+"x": "Directly from users; the Organisation and its applications; authorised Yowyob Kernel services; integrations, webhooks, devices, providers and lawful sources; or generated by operations and logs."
+},
+{
+"t": "h",
+"n": 2,
+"x": "6. Purposes"
+},
+{
+"t": "p",
+"x": "Provide accounts, tenants, models, versions, operations, transactions, audit, APIs, support, billing, security, backup and compliance; and execute the Organisation’s lawful instructions for its declared business."
+},
+{
+"t": "h",
+"n": 2,
+"x": "7. Legal bases"
+},
+{
+"t": "p",
+"x": "Contract and pre-contract steps, legal duties, legitimate security and administration interests, consent where required, and the Organisation’s specific legal bases for domain processing."
+},
+{
+"t": "h",
+"n": 2,
+"x": "8. Multi-tenant isolation and access"
+},
+{
+"t": "p",
+"x": "Tenant data is logically separated through RLS and authorisation controls. Cross-tenant access is limited to authorised technical, security, support or legal functions and logged according to risk."
+},
+{
+"t": "h",
+"n": 2,
+"x": "9. Models, rules and configuration"
+},
+{
+"t": "p",
+"x": "Business models may reveal strategy, pricing, constraints and internal organisation and are treated as confidential enterprise data even where not personal data."
+},
+{
+"t": "h",
+"n": 2,
+"x": "10. Operations, transactions and logs"
+},
+{
+"t": "p",
+"x": "Traces may connect an actor to an action, outcome, duration, IP, device and correlation ID for execution, diagnostics, reconciliation, security and evidence. Monitoring must not become excessive individual surveillance."
+},
+{
+"t": "h",
+"n": 2,
+"x": "11. Profiling, automation and AI"
+},
+{
+"t": "p",
+"x": "The Organisation documents logic, inputs, impacts, bias and remedies where people are affected by rules or recommendations. Significant legal or similar decisions should not rely solely on unreviewed automation where human intervention is required."
+},
+{
+"t": "h",
+"n": 2,
+"x": "12. Developer telemetry and diagnostics"
+},
+{
+"t": "p",
+"x": "Telemetry may cover versions, endpoints, latency, errors, load, availability, quota and compatibility. Payloads are avoided or masked unless needed. Support tickets should not contain secrets or full datasets."
+},
+{
+"t": "h",
+"n": 2,
+"x": "13. Recipients"
+},
+{
+"t": "p",
+"x": "Authorised Yowyob and Organisation personnel; integrators; hosting, security, observability, support, messaging, payment and billing providers; advisers, auditors, shared Yowyob services and lawful authorities."
+},
+{
+"t": "h",
+"n": 2,
+"x": "14. Processors and integrations"
+},
+{
+"t": "p",
+"x": "Operational subprocessors and locations are maintained in the register or contract. An Organisation-selected integration may be an independent recipient whose terms and security must be assessed."
+},
+{
+"t": "h",
+"n": 2,
+"x": "15. International transfers"
+},
+{
+"t": "p",
+"x": "Where data is hosted or accessed outside Cameroon, country, provider, contracts, encryption, public access and required authorisations are assessed and transfers are minimised."
+},
+{
+"t": "h",
+"n": 2,
+"x": "16. Retention"
+},
+{
+"t": "p",
+"x": "Accounts and contracts follow the relationship and legal duties; tenant data follows contract and instruction; security and operation logs follow proportionate audit and fraud needs; backups use controlled cycles."
+},
+{
+"t": "h",
+"n": 2,
+"x": "17. Security"
+},
+{
+"t": "p",
+"x": "Measures include appropriate encryption, MFA, RLS, access control, environment separation, key rotation, backup, monitoring, testing, vulnerability management and pseudonymisation."
+},
+{
+"t": "h",
+"n": 2,
+"x": "18. Data breaches"
+},
+{
+"t": "p",
+"x": "The parties promptly share relevant incident information, contain harm, preserve evidence, assess risk and make required authority and individual notifications."
+},
+{
+"t": "h",
+"n": 2,
+"x": "19. Individual rights"
+},
+{
+"t": "p",
+"x": "Subject to law: information, access, correction, deletion, restriction, objection, portability, consent withdrawal, human review and complaint. Domain requests are generally routed to the Organisation."
+},
+{
+"t": "h",
+"n": 2,
+"x": "20. Request allocation"
+},
+{
+"t": "p",
+"x": "The Organisation maintains a contact point and gives complete instructions; Yowyob provides contracted assistance while protecting third-party rights, trade secrets and security."
+},
+{
+"t": "h",
+"n": 2,
+"x": "21. Export, return and deletion"
+},
+{
+"t": "p",
+"x": "The Organisation may receive reasonable exports of models, settings, operations and traces. On exit, data is returned or deleted subject to legal duties, backup cycles and disputes."
+},
+{
+"t": "h",
+"n": 2,
+"x": "22. Data outside Yowyob Cloud"
+},
+{
+"t": "p",
+"x": "The exporter to ERP, CRM, data lake, spreadsheet, device, email, backup, cloud, API, webhook or external provider is responsible for that environment and rights propagation."
+},
+{
+"t": "h",
+"n": 2,
+"x": "23. Privacy by design and DPIA"
+},
+{
+"t": "p",
+"x": "New models minimise fields, segregate roles, limit retention and provide evidence, challenge and manual modes. DPIAs are considered for large-scale profiling, sensitive data, minors, systematic monitoring or significant decisions."
+},
+{
+"t": "h",
+"n": 2,
+"x": "24. Minors and vulnerable people"
+},
+{
+"t": "p",
+"x": "Business Core is professional infrastructure not directly aimed at minors. Organisations involving them use valid authority, adapted notice, minimisation and enhanced security."
+},
+{
+"t": "h",
+"n": 2,
+"x": "25. Cookies, SDKs and identifiers"
+},
+{
+"t": "p",
+"x": "The Cookies & Ads Notice covers cookies, local storage, PWA, SDKs and telemetry. API calls rely mainly on authentication and technical logging rather than advertising cookies."
+},
+{
+"t": "h",
+"n": 2,
+"x": "26. Authority requests and disputes"
+},
+{
+"t": "p",
+"x": "Yowyob checks authority and scope, limits disclosure and informs the Organisation where permitted. Disputed data may be retained under restriction."
+},
+{
+"t": "h",
+"n": 2,
+"x": "27. Changes and contact"
+},
+{
+"t": "p",
+"x": "Material changes to purposes, roles, technologies or providers are communicated appropriately. Contacts: privacy@yowyob.com; legal@yowyob.com; support@yowyob.com."
+},
+{
+"t": "h",
+"n": 2,
+"x": "Appendix A — Processing map"
+},
+{
+"t": "p",
+"x": "Processing"
+},
+{
+"t": "p",
+"x": "Main data"
+},
+{
+"t": "p",
+"x": "Indicative role"
+},
+{
+"t": "p",
+"x": "Retention / control"
+},
+{
+"t": "p",
+"x": "Account and tenant"
+},
+{
+"t": "p",
+"x": "Identity, role, authentication"
+},
+{
+"t": "p",
+"x": "Yowyob controller"
+},
+{
+"t": "p",
+"x": "Relationship + duties"
+},
+{
+"t": "p",
+"x": "Business execution"
+},
+{
+"t": "p",
+"x": "Payloads, actors, operations"
+},
+{
+"t": "p",
+"x": "Organisation controller; Yowyob processor"
+},
+{
+"t": "p",
+"x": "Instruction / contract"
+},
+{
+"t": "p",
+"x": "Audit and security"
+},
+{
+"t": "p",
+"x": "IP, trace, error, correlation"
+},
+{
+"t": "p",
+"x": "Separate or shared roles by purpose"
+},
+{
+"t": "p",
+"x": "Risk-proportionate"
+},
+{
+"t": "p",
+"x": "Billing"
+},
+{
+"t": "p",
+"x": "Plan, usage, invoice, payment"
+},
+{
+"t": "p",
+"x": "Yowyob controller"
+},
+{
+"t": "p",
+"x": "Tax / evidence"
+},
+{
+"t": "p",
+"x": "Support"
+},
+{
+"t": "p",
+"x": "Ticket, diagnostics, attachments"
+},
+{
+"t": "p",
+"x": "Controller or processor by content"
+},
+{
+"t": "p",
+"x": "Resolution + evidence"
+},
+{
+"t": "p",
+"x": "Integrations"
+},
+{
+"t": "p",
+"x": "Webhooks, recipients, payloads"
+},
+{
+"t": "p",
+"x": "Organisation / third party"
+},
+{
+"t": "p",
+"x": "Integration-specific"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Appendix B — Minimum safeguards for higher-risk data"
+},
+{
+"t": "p",
+"x": "Risk"
+},
+{
+"t": "p",
+"x": "Minimum safeguard"
+},
+{
+"t": "p",
+"x": "Primary owner"
+},
+{
+"t": "p",
+"x": "Sensitive data"
+},
+{
+"t": "p",
+"x": "Necessity, basis, encryption, restricted access, DPIA"
+},
+{
+"t": "p",
+"x": "Organisation"
+},
+{
+"t": "p",
+"x": "Cross-tenant access"
+},
+{
+"t": "p",
+"x": "RLS, authorisation tests, alerts, rotation"
+},
+{
+"t": "p",
+"x": "Yowyob + Integrator"
+},
+{
+"t": "p",
+"x": "Significant decision"
+},
+{
+"t": "p",
+"x": "Explanation, quality, remedy, human review"
+},
+{
+"t": "p",
+"x": "Organisation"
+},
+{
+"t": "p",
+"x": "External export"
+},
+{
+"t": "p",
+"x": "Contract, security, retention, rights propagation"
+},
+{
+"t": "p",
+"x": "Exporter"
+},
+{
+"t": "p",
+"x": "Production support"
+},
+{
+"t": "p",
+"x": "Temporary, logged and minimised access"
+},
+{
+"t": "p",
+"x": "Yowyob + Organisation"
+}
+]

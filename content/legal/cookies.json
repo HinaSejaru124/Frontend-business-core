@@ -1,0 +1,1067 @@
+[
+{
+"t": "p",
+"x": "Yowyob Business Core"
+},
+{
+"t": "p",
+"x": "A YOWYOB SYSTEM / UN SYSTÈME YOWYOB"
+},
+{
+"t": "p",
+"x": "NOTICE RELATIVE AUX COOKIES, TRACEURS ET À LA PUBLICITÉ"
+},
+{
+"t": "p",
+"x": "COOKIES, TRACKERS AND ADVERTISING NOTICE"
+},
+{
+"t": "p",
+"x": "Site public, documentation, console, Swagger/OpenAPI, PWA, applications mobiles intégrées, API et télémétrie"
+},
+{
+"t": "p",
+"x": "Public site, documentation, console, Swagger/OpenAPI, PWA, integrated mobile applications, APIs and telemetry"
+},
+{
+"t": "p",
+"x": "IMPORTANT / IMPORTANT — Les appels API et webhooks ne reposent généralement pas sur des cookies publicitaires, mais génèrent des journaux techniques indispensables à la sécurité, aux quotas, à l’idempotence, à l’audit et au diagnostic. / API calls and webhooks generally do not rely on advertising cookies, but generate technical logs required for security, quotas, idempotency, audit and diagnostics."
+},
+{
+"t": "h",
+"n": 2,
+"x": "Contrôle du document / Document control"
+},
+{
+"t": "p",
+"x": "Champ / Field"
+},
+{
+"t": "p",
+"x": "Valeur / Value"
+},
+{
+"t": "p",
+"x": "Statut / Status"
+},
+{
+"t": "p",
+"x": "Bêta publiée / Published Beta"
+},
+{
+"t": "p",
+"x": "Version"
+},
+{
+"t": "p",
+"x": "1.0"
+},
+{
+"t": "p",
+"x": "Date"
+},
+{
+"t": "p",
+"x": "29 juillet 2026 / 29 July 2026"
+},
+{
+"t": "p",
+"x": "Éditeur / Publisher"
+},
+{
+"t": "p",
+"x": "Yowyob Inc. Ltd"
+},
+{
+"t": "p",
+"x": "Système / System"
+},
+{
+"t": "p",
+"x": "Yowyob Business Core"
+},
+{
+"t": "p",
+"x": "Document"
+},
+{
+"t": "p",
+"x": "Cookies, Trackers and Advertising Notice"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Périmètre du système / System scope"
+},
+{
+"t": "p",
+"x": "Cookies navigateur, stockage local, sessions, PWA/service workers, SDK mobiles, analytics, observabilité, journaux API, contenus intégrés et choix publicitaires / Browser cookies, local storage, sessions, PWA/service workers, mobile SDKs, analytics, observability, API logs, embedded content and advertising choices"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Principales références juridiques / Main legal references"
+},
+{
+"t": "p",
+"x": "Français"
+},
+{
+"t": "p",
+"x": "Loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel au Cameroun et textes d’application applicables."
+},
+{
+"t": "p",
+"x": "Loi n° 2010/021 du 21 décembre 2010 régissant le commerce électronique et décret n° 2011/1521/PM du 15 juin 2011."
+},
+{
+"t": "p",
+"x": "Loi n° 2010/012 du 21 décembre 2010 relative à la cybersécurité et à la cybercriminalité, ainsi que réglementation des communications électroniques."
+},
+{
+"t": "p",
+"x": "Actes uniformes OHADA et règles camerounaises applicables aux contrats, sociétés, preuve, comptabilité, fiscalité, consommation, publicité, concurrence et propriété intellectuelle."
+},
+{
+"t": "p",
+"x": "Réglementations CEMAC/BEAC/COBAC relatives aux paiements, à la monnaie électronique et à la lutte contre le blanchiment lorsque des fonctions réglementées sont effectivement activées."
+},
+{
+"t": "p",
+"x": "English"
+},
+{
+"t": "p",
+"x": "Law No. 2024/017 of 23 December 2024 relating to personal data protection in Cameroon and applicable implementing instruments."
+},
+{
+"t": "p",
+"x": "Law No. 2010/021 of 21 December 2010 governing electronic commerce and Decree No. 2011/1521/PM of 15 June 2011."
+},
+{
+"t": "p",
+"x": "Law No. 2010/012 of 21 December 2010 on cybersecurity and cybercrime, together with electronic communications regulation."
+},
+{
+"t": "p",
+"x": "Applicable OHADA Uniform Acts and Cameroonian rules on contracts, companies, evidence, accounting, tax, consumer protection, advertising, competition and intellectual property."
+},
+{
+"t": "p",
+"x": "Applicable CEMAC/BEAC/COBAC payment, electronic-money and anti-money-laundering rules where regulated functions are actually enabled."
+},
+{
+"t": "p",
+"x": "Réserve / Qualification — Cette liste est indicative et ne remplace pas l’analyse des lois sectorielles, du pays de l’utilisateur, de l’activité configurée ou des traitements effectivement réalisés. / This list is indicative and does not replace analysis of sector-specific law, the user’s country, the configured activity or the processing actually performed."
+},
+{
+"t": "h",
+"n": 2,
+"x": "PARTIE I — FRANÇAIS"
+},
+{
+"t": "p",
+"x": "Entrée en vigueur : 29 juillet 2026"
+},
+{
+"t": "h",
+"n": 2,
+"x": "1. Champ"
+},
+{
+"t": "p",
+"x": "La présente notice couvre business-core.yowyob.com, la documentation, la console, Swagger/OpenAPI, les éventuelles PWA ou applications mobiles, les composants intégrés et les services de mesure liés à Business Core."
+},
+{
+"t": "p",
+"x": "Une Organisation qui embarque Business Core dans sa propre interface reste responsable des traceurs qu’elle ajoute et de sa propre notice."
+},
+{
+"t": "h",
+"n": 2,
+"x": "2. Définitions"
+},
+{
+"t": "p",
+"x": "Un cookie est une donnée enregistrée par le navigateur; le stockage local inclut localStorage, sessionStorage, IndexedDB et cache; un service worker gère certaines fonctions PWA; un SDK est une bibliothèque mobile ou applicative; un pixel ou identifiant mesure une interaction; un journal API enregistre un appel technique."
+},
+{
+"t": "p",
+"x": "Un identifiant de session, une clé API et un identifiant publicitaire ont des finalités différentes et ne doivent pas être confondus."
+},
+{
+"t": "h",
+"n": 2,
+"x": "3. Site public et documentation"
+},
+{
+"t": "p",
+"x": "Le site public peut utiliser des technologies nécessaires à la langue, sécurité, équilibrage, consentement et accessibilité, ainsi que des analytics facultatifs."
+},
+{
+"t": "p",
+"x": "La documentation peut mémoriser version, thème, langue, exemples, onglets et progression de lecture. Les extraits copiés ne doivent pas contenir de clé réelle."
+},
+{
+"t": "h",
+"n": 2,
+"x": "4. Console, authentification et tenants"
+},
+{
+"t": "p",
+"x": "La console utilise session, anti-CSRF, tenant actif, rôle, MFA, préférence, bannière et état de navigation. Ces technologies sont nécessaires au compte et à la sécurité."
+},
+{
+"t": "p",
+"x": "Un appareil partagé doit être déconnecté, les clés ne doivent pas être mémorisées dans le navigateur et le cache doit être effacé avant réaffectation."
+},
+{
+"t": "h",
+"n": 2,
+"x": "5. Swagger, explorateurs API et outils développeur"
+},
+{
+"t": "p",
+"x": "Un explorateur peut mémoriser serveur, schéma, autorisation temporaire, paramètres d’affichage et historique local. L’usage d’une clé de production dans un outil partagé est déconseillé."
+},
+{
+"t": "p",
+"x": "Les requêtes de démonstration peuvent être journalisées comme tout appel API. Les secrets ne doivent jamais être placés dans une URL ou un exemple public."
+},
+{
+"t": "h",
+"n": 2,
+"x": "6. Technologies strictement nécessaires"
+},
+{
+"t": "p",
+"x": "Sécurité, authentification, session, préférence de consentement, anti-abus, équilibrage, reprise, intégrité, quota et accessibilité. Elles peuvent fonctionner sans consentement lorsqu’une autre base les autorise."
+},
+{
+"t": "p",
+"x": "Le refus de la publicité ne désactive pas les contrôles nécessaires à l’API ou à l’audit."
+},
+{
+"t": "h",
+"n": 2,
+"x": "7. Fonctionnels et personnalisation"
+},
+{
+"t": "p",
+"x": "Langue, thème, fuseau, tenant récent, mise en page, favoris, version de documentation et options d’accessibilité."
+},
+{
+"t": "p",
+"x": "Ces choix améliorent l’usage sans créer par défaut un profil marketing inter-services."
+},
+{
+"t": "h",
+"n": 2,
+"x": "8. Analytics, performance et tests"
+},
+{
+"t": "p",
+"x": "Mesure d’audience, navigation, temps, erreur, version, appareil, disponibilité et test A/B peuvent être utilisés pour améliorer le service. Les données sont agrégées ou pseudonymisées lorsque possible."
+},
+{
+"t": "p",
+"x": "Les analytics facultatifs ne doivent pas capturer les payloads métier, secrets, clés ou données sensibles."
+},
+{
+"t": "h",
+"n": 2,
+"x": "9. Observabilité et journaux techniques"
+},
+{
+"t": "p",
+"x": "Serveurs, API gateways, WAF, CDN et outils d’observabilité enregistrent IP, endpoint, méthode, tenant, statut, latence, volume, corrélation, user-agent, erreur et événement de sécurité."
+},
+{
+"t": "p",
+"x": "Ces journaux sont généralement nécessaires à la sécurité, au quota, à l’idempotence, à la preuve et au diagnostic. Ils ne sont pas utilisés par défaut pour la publicité comportementale."
+},
+{
+"t": "h",
+"n": 2,
+"x": "10. Publicité et contenus sponsorisés"
+},
+{
+"t": "p",
+"x": "Le site public peut présenter une offre Yowyob, un plan, un partenaire ou un contenu sponsorisé clairement identifié. La console de production et les payloads métier ne doivent pas être exploités par défaut pour cibler une publicité."
+},
+{
+"t": "p",
+"x": "Une publicité personnalisée ou une audience tierce exige une finalité distincte, la base et les choix requis. Yowyob ne vend pas par défaut les modèles, opérations ou transactions d’un tenant à des annonceurs."
+},
+{
+"t": "h",
+"n": 2,
+"x": "11. Attribution et acquisition développeur"
+},
+{
+"t": "p",
+"x": "Des paramètres de campagne ou cookies peuvent mesurer l’origine d’une inscription, documentation ou demande de clé. Les durées sont limitées et le lien avec un usage ultérieur n’est effectué que selon la notice."
+},
+{
+"t": "p",
+"x": "Les identifiants de corrélation opérationnels ne sont pas réutilisés comme identifiants publicitaires."
+},
+{
+"t": "h",
+"n": 2,
+"x": "12. PWA, cache et mode hors ligne"
+},
+{
+"t": "p",
+"x": "Une PWA peut mettre en cache interface, documentation, préférences et éléments non sensibles. Les clés, payloads et traces confidentielles ne doivent pas rester hors ligne au-delà du nécessaire."
+},
+{
+"t": "p",
+"x": "La suppression de l’application ou du cache ne supprime pas les comptes, opérations ou journaux serveur."
+},
+{
+"t": "h",
+"n": 2,
+"x": "13. Applications mobiles et SDK"
+},
+{
+"t": "p",
+"x": "Selon activation : notifications, biométrie locale, intégrité appareil, crash, réseau, appareil photo pour QR ou pièce, stockage, Bluetooth ou localisation si une application métier le nécessite."
+},
+{
+"t": "p",
+"x": "Chaque permission doit être contextuelle, révocable et limitée. Business Core n’exige pas par défaut la localisation, les contacts, le microphone ou l’identifiant publicitaire."
+},
+{
+"t": "h",
+"n": 2,
+"x": "14. API, clés, webhooks et absence de cookies"
+},
+{
+"t": "p",
+"x": "Une API machine-à-machine utilise généralement clé, OAuth/JWT, certificat ou signature, non un cookie publicitaire. Les appels génèrent des logs et métriques."
+},
+{
+"t": "p",
+"x": "Les webhooks utilisent signature, horodatage, reprise et contrôle de destination. Une Organisation ne doit pas intégrer un pixel ou un identifiant marketing dans un payload sans nécessité et transparence."
+},
+{
+"t": "h",
+"n": 2,
+"x": "15. Contenus et services tiers"
+},
+{
+"t": "p",
+"x": "CDN, hébergement, vidéo, dépôt de code, outil de support, paiement, authentification ou documentation intégrée peuvent recevoir IP, appareil, page et interaction. Ils sont chargés au moment et selon la base appropriée."
+},
+{
+"t": "p",
+"x": "Les conditions et choix du tiers peuvent s’appliquer après ouverture d’un lien externe."
+},
+{
+"t": "h",
+"n": 2,
+"x": "16. Traceurs ajoutés par l’Organisation"
+},
+{
+"t": "p",
+"x": "Dans une interface white-label ou intégrée, l’Organisation gère ses pixels, CMP, SDK et partenaires. Elle ne doit pas contourner les préférences Yowyob ni traiter un consentement API comme consentement marketing global."
+},
+{
+"t": "p",
+"x": "Yowyob peut bloquer un traceur dangereux, non documenté ou incompatible."
+},
+{
+"t": "h",
+"n": 2,
+"x": "17. Consentement et centre de préférences"
+},
+{
+"t": "p",
+"x": "Lorsque requis, les traceurs facultatifs ne sont activés qu’après un choix libre, spécifique, informé et prouvable. Le refus est aussi simple que l’acceptation."
+},
+{
+"t": "p",
+"x": "Le centre distingue nécessaire, fonctionnel, analytics, personnalisation, publicité, contenus tiers et notifications."
+},
+{
+"t": "h",
+"n": 2,
+"x": "18. GPC, DNT et signaux de plateforme"
+},
+{
+"t": "p",
+"x": "Les signaux reconnus, dont Global Privacy Control lorsqu’applicable et supporté, sont interprétés selon leur portée. Do Not Track n’a pas une signification juridique uniforme."
+},
+{
+"t": "p",
+"x": "Les réglages Android, iOS et navigateur concernant publicité, localisation, notifications et permissions sont respectés par les composants concernés."
+},
+{
+"t": "h",
+"n": 2,
+"x": "19. Durées"
+},
+{
+"t": "p",
+"x": "Session : fermeture ou courte période; préférence de consentement : jusqu’à 12 mois ou nouveau choix; PWA/cache : mise à jour, déconnexion ou suppression; analytics : durée limitée souvent jusqu’à 13 mois; sécurité et API : selon risque, audit et contrat; attribution : durée de campagne."
+},
+{
+"t": "p",
+"x": "Les durées réelles figurent dans le registre technique et sont raccourcies lorsque la finalité est atteinte."
+},
+{
+"t": "h",
+"n": 2,
+"x": "20. Sécurité et appareils partagés"
+},
+{
+"t": "p",
+"x": "Yowyob applique des attributs Secure, HttpOnly, SameSite, chiffrement, rotation et limitation lorsque approprié. Les utilisateurs protègent appareil, navigateur, extensions et profils."
+},
+{
+"t": "p",
+"x": "Les consoles publiques ou partagées ne doivent pas conserver clé, token, historique sensible ou tenant actif."
+},
+{
+"t": "h",
+"n": 2,
+"x": "21. Données hors du Cloud Yowyob"
+},
+{
+"t": "p",
+"x": "L’export de rapports, captures, logs, identifiants ou audiences vers un autre outil relève de l’exportateur. Les choix et suppressions doivent être propagés lorsque nécessaire."
+},
+{
+"t": "p",
+"x": "Effacer un cookie ne supprime pas les opérations, transactions, traces ou copies externes enregistrées sous une autre base."
+},
+{
+"t": "h",
+"n": 2,
+"x": "22. Contact et réclamation"
+},
+{
+"t": "p",
+"x": "Contacts : privacy@yowyob.com pour les choix et droits; support@yowyob.com pour le technique; legal@yowyob.com pour les questions contractuelles. Portail : https://business-core.yowyob.com/."
+},
+{
+"t": "h",
+"n": 2,
+"x": "Annexe A — Registre opérationnel indicatif"
+},
+{
+"t": "p",
+"x": "Catégorie"
+},
+{
+"t": "p",
+"x": "Exemples"
+},
+{
+"t": "p",
+"x": "Finalité"
+},
+{
+"t": "p",
+"x": "Durée indicative"
+},
+{
+"t": "p",
+"x": "Nécessaire"
+},
+{
+"t": "p",
+"x": "Session, CSRF, consentement, équilibrage"
+},
+{
+"t": "p",
+"x": "Compte, sécurité, choix"
+},
+{
+"t": "p",
+"x": "Session à 12 mois"
+},
+{
+"t": "p",
+"x": "Fonctionnel"
+},
+{
+"t": "p",
+"x": "Langue, thème, tenant récent"
+},
+{
+"t": "p",
+"x": "Préférences"
+},
+{
+"t": "p",
+"x": "Jusqu’au retrait"
+},
+{
+"t": "p",
+"x": "Analytics"
+},
+{
+"t": "p",
+"x": "Audience, page, appareil"
+},
+{
+"t": "p",
+"x": "Amélioration"
+},
+{
+"t": "p",
+"x": "Souvent ≤ 13 mois"
+},
+{
+"t": "p",
+"x": "Sécurité/API"
+},
+{
+"t": "p",
+"x": "IP, endpoint, statut, latence"
+},
+{
+"t": "p",
+"x": "Abus, quota, audit"
+},
+{
+"t": "p",
+"x": "Selon risque/contrat"
+},
+{
+"t": "p",
+"x": "Attribution"
+},
+{
+"t": "p",
+"x": "Campagne, source"
+},
+{
+"t": "p",
+"x": "Mesure acquisition"
+},
+{
+"t": "p",
+"x": "Fenêtre de campagne"
+},
+{
+"t": "p",
+"x": "Publicité"
+},
+{
+"t": "p",
+"x": "Identifiant ou audience si activé"
+},
+{
+"t": "p",
+"x": "Contenu sponsorisé"
+},
+{
+"t": "p",
+"x": "Selon consentement"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Annexe B — Matrice indicative des permissions mobiles"
+},
+{
+"t": "p",
+"x": "Permission"
+},
+{
+"t": "p",
+"x": "Usage possible"
+},
+{
+"t": "p",
+"x": "Principe"
+},
+{
+"t": "p",
+"x": "Notifications"
+},
+{
+"t": "p",
+"x": "Sécurité, incident, opération, support"
+},
+{
+"t": "p",
+"x": "Opt-in et révocable"
+},
+{
+"t": "p",
+"x": "Biométrie locale"
+},
+{
+"t": "p",
+"x": "Déverrouillage sur appareil"
+},
+{
+"t": "p",
+"x": "Le gabarit reste sous OS"
+},
+{
+"t": "p",
+"x": "Caméra"
+},
+{
+"t": "p",
+"x": "QR ou pièce initiée"
+},
+{
+"t": "p",
+"x": "Seulement à l’action"
+},
+{
+"t": "p",
+"x": "Stockage"
+},
+{
+"t": "p",
+"x": "Cache ou export"
+},
+{
+"t": "p",
+"x": "Minimisé et supprimable"
+},
+{
+"t": "p",
+"x": "Localisation"
+},
+{
+"t": "p",
+"x": "Fonction métier explicite"
+},
+{
+"t": "p",
+"x": "Non requise par défaut"
+},
+{
+"t": "p",
+"x": "Contacts / Microphone"
+},
+{
+"t": "p",
+"x": "Fonction spécifique"
+},
+{
+"t": "p",
+"x": "Désactivés par défaut"
+},
+{
+"t": "h",
+"n": 2,
+"x": "PART II — ENGLISH"
+},
+{
+"t": "p",
+"x": "Effective date: 29 July 2026"
+},
+{
+"t": "h",
+"n": 2,
+"x": "1. Scope"
+},
+{
+"t": "p",
+"x": "This Notice covers business-core.yowyob.com, documentation, console, Swagger/OpenAPI, optional PWA/mobile applications, embedded components and related measurement services. An Organisation remains responsible for trackers it adds to its own interface."
+},
+{
+"t": "h",
+"n": 2,
+"x": "2. Definitions"
+},
+{
+"t": "p",
+"x": "Cookies, local storage, IndexedDB, service workers, SDKs, pixels, identifiers and API logs have distinct purposes. Session identifiers, API keys and advertising identifiers must not be conflated."
+},
+{
+"t": "h",
+"n": 2,
+"x": "3. Public site and documentation"
+},
+{
+"t": "p",
+"x": "Necessary technologies may support language, security, load balancing, consent and accessibility; optional analytics may measure use. Documentation may remember version, theme, language, examples and reading progress."
+},
+{
+"t": "h",
+"n": 2,
+"x": "4. Console, authentication and tenants"
+},
+{
+"t": "p",
+"x": "The console uses session, anti-CSRF, active tenant, role, MFA, preference and navigation state. Shared devices must be signed out and must not retain keys."
+},
+{
+"t": "h",
+"n": 2,
+"x": "5. Swagger and developer tools"
+},
+{
+"t": "p",
+"x": "An explorer may remember server, schema, temporary authorisation and display settings. Production keys should not be used in shared tools and secrets must not appear in URLs or public examples."
+},
+{
+"t": "h",
+"n": 2,
+"x": "6. Strictly necessary technologies"
+},
+{
+"t": "p",
+"x": "Security, authentication, session, consent preference, abuse prevention, integrity, quota and accessibility may operate without consent where another lawful basis applies. Advertising refusal does not disable essential API controls."
+},
+{
+"t": "h",
+"n": 2,
+"x": "7. Functional and personalisation technologies"
+},
+{
+"t": "p",
+"x": "Language, theme, time zone, recent tenant, layout, favourites, documentation version and accessibility options improve use without creating a cross-service marketing profile by default."
+},
+{
+"t": "h",
+"n": 2,
+"x": "8. Analytics, performance and testing"
+},
+{
+"t": "p",
+"x": "Audience, navigation, time, errors, version, device, availability and A/B testing may improve the service. Optional analytics must not capture business payloads, keys or sensitive data."
+},
+{
+"t": "h",
+"n": 2,
+"x": "9. Observability and technical logs"
+},
+{
+"t": "p",
+"x": "Servers, gateways, WAF, CDN and observability tools log IP, endpoint, method, tenant, status, latency, volume, correlation, user agent, error and security events for security, quota, idempotency, evidence and diagnostics."
+},
+{
+"t": "h",
+"n": 2,
+"x": "10. Advertising and sponsored content"
+},
+{
+"t": "p",
+"x": "The public site may display clearly labelled Yowyob offers or sponsored content. Production console data and tenant payloads are not used by default for behavioural advertising."
+},
+{
+"t": "h",
+"n": 2,
+"x": "11. Developer acquisition attribution"
+},
+{
+"t": "p",
+"x": "Campaign parameters or cookies may measure the source of sign-up, documentation or key requests for limited periods. Operational correlation identifiers are not reused as advertising IDs."
+},
+{
+"t": "h",
+"n": 2,
+"x": "12. PWA, cache and offline mode"
+},
+{
+"t": "p",
+"x": "A PWA may cache interface, documentation and non-sensitive preferences. Keys, payloads and confidential traces should not remain offline longer than necessary. App or cache deletion does not delete server accounts or logs."
+},
+{
+"t": "h",
+"n": 2,
+"x": "13. Mobile apps and SDKs"
+},
+{
+"t": "p",
+"x": "Where enabled, permissions may include notifications, local biometrics, device integrity, crash reporting, camera, storage, Bluetooth or location for an explicit business function. Contacts, microphone, location and advertising ID are not required by default."
+},
+{
+"t": "h",
+"n": 2,
+"x": "14. APIs, keys, webhooks and cookies"
+},
+{
+"t": "p",
+"x": "Machine APIs generally use keys, OAuth/JWT, certificates or signatures rather than advertising cookies, while producing security and performance logs. Webhooks use signatures, timestamps, retries and destination controls."
+},
+{
+"t": "h",
+"n": 2,
+"x": "15. Third-party content and services"
+},
+{
+"t": "p",
+"x": "Hosting, CDN, video, code repositories, support, payment, authentication or embedded documentation may receive IP, device, page and interaction data under the appropriate basis."
+},
+{
+"t": "h",
+"n": 2,
+"x": "16. Organisation-added trackers"
+},
+{
+"t": "p",
+"x": "In white-label or embedded interfaces, the Organisation manages its own pixels, CMP, SDKs and partners and may not bypass Yowyob choices or treat API consent as global marketing consent."
+},
+{
+"t": "h",
+"n": 2,
+"x": "17. Consent and preference centre"
+},
+{
+"t": "p",
+"x": "Where required, optional trackers wait for a free, specific, informed and demonstrable choice and refusal is as easy as acceptance. Categories are separated."
+},
+{
+"t": "h",
+"n": 2,
+"x": "18. GPC, DNT and platform signals"
+},
+{
+"t": "p",
+"x": "Recognised signals including GPC where applicable are interpreted according to scope. Browser, Android and iOS settings for advertising, location, notifications and permissions are respected."
+},
+{
+"t": "h",
+"n": 2,
+"x": "19. Retention"
+},
+{
+"t": "p",
+"x": "Session data lasts a session or short period; consent preference generally up to 12 months; cache until update or deletion; analytics often no more than 13 months; security/API logs according to risk and contract; attribution for the campaign window."
+},
+{
+"t": "h",
+"n": 2,
+"x": "20. Security and shared devices"
+},
+{
+"t": "p",
+"x": "Secure, HttpOnly, SameSite, encryption, rotation and limits are applied where appropriate. Shared consoles must not retain keys, tokens, sensitive history or active tenants."
+},
+{
+"t": "h",
+"n": 2,
+"x": "21. Data outside Yowyob Cloud"
+},
+{
+"t": "p",
+"x": "The exporter of reports, screenshots, logs, identifiers or audiences is responsible for the destination and propagation of choices. Deleting a cookie does not delete operations, transactions or external copies."
+},
+{
+"t": "h",
+"n": 2,
+"x": "22. Contact and complaints"
+},
+{
+"t": "p",
+"x": "Contacts: privacy@yowyob.com; support@yowyob.com; legal@yowyob.com. Portal: https://business-core.yowyob.com/."
+},
+{
+"t": "h",
+"n": 2,
+"x": "Appendix A — Indicative operational register"
+},
+{
+"t": "p",
+"x": "Category"
+},
+{
+"t": "p",
+"x": "Examples"
+},
+{
+"t": "p",
+"x": "Purpose"
+},
+{
+"t": "p",
+"x": "Indicative duration"
+},
+{
+"t": "p",
+"x": "Necessary"
+},
+{
+"t": "p",
+"x": "Session, CSRF, consent, load balancing"
+},
+{
+"t": "p",
+"x": "Account, security, choices"
+},
+{
+"t": "p",
+"x": "Session to 12 months"
+},
+{
+"t": "p",
+"x": "Functional"
+},
+{
+"t": "p",
+"x": "Language, theme, recent tenant"
+},
+{
+"t": "p",
+"x": "Preferences"
+},
+{
+"t": "p",
+"x": "Until withdrawal"
+},
+{
+"t": "p",
+"x": "Analytics"
+},
+{
+"t": "p",
+"x": "Audience, page, device"
+},
+{
+"t": "p",
+"x": "Improvement"
+},
+{
+"t": "p",
+"x": "Often ≤ 13 months"
+},
+{
+"t": "p",
+"x": "Security/API"
+},
+{
+"t": "p",
+"x": "IP, endpoint, status, latency"
+},
+{
+"t": "p",
+"x": "Abuse, quota, audit"
+},
+{
+"t": "p",
+"x": "Risk/contract based"
+},
+{
+"t": "p",
+"x": "Attribution"
+},
+{
+"t": "p",
+"x": "Campaign, source"
+},
+{
+"t": "p",
+"x": "Acquisition measurement"
+},
+{
+"t": "p",
+"x": "Campaign window"
+},
+{
+"t": "p",
+"x": "Advertising"
+},
+{
+"t": "p",
+"x": "ID or audience if enabled"
+},
+{
+"t": "p",
+"x": "Sponsored content"
+},
+{
+"t": "p",
+"x": "Consent based"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Appendix B — Indicative mobile permission matrix"
+},
+{
+"t": "p",
+"x": "Permission"
+},
+{
+"t": "p",
+"x": "Possible use"
+},
+{
+"t": "p",
+"x": "Principle"
+},
+{
+"t": "p",
+"x": "Notifications"
+},
+{
+"t": "p",
+"x": "Security, incident, operation, support"
+},
+{
+"t": "p",
+"x": "Opt-in and revocable"
+},
+{
+"t": "p",
+"x": "Local biometrics"
+},
+{
+"t": "p",
+"x": "Device unlock"
+},
+{
+"t": "p",
+"x": "Template remains with OS"
+},
+{
+"t": "p",
+"x": "Camera"
+},
+{
+"t": "p",
+"x": "User-initiated QR or evidence"
+},
+{
+"t": "p",
+"x": "Action-based only"
+},
+{
+"t": "p",
+"x": "Storage"
+},
+{
+"t": "p",
+"x": "Cache or export"
+},
+{
+"t": "p",
+"x": "Minimised and removable"
+},
+{
+"t": "p",
+"x": "Location"
+},
+{
+"t": "p",
+"x": "Explicit business function"
+},
+{
+"t": "p",
+"x": "Not required by default"
+},
+{
+"t": "p",
+"x": "Contacts / Microphone"
+},
+{
+"t": "p",
+"x": "Specific function"
+},
+{
+"t": "p",
+"x": "Off by default"
+}
+]

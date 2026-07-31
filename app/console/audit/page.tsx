@@ -5,10 +5,10 @@ import { Button } from "@/components/Button";
 import { EmptyState, LoadingBlock } from "@/components/Feedback";
 import RequetesTab from "./RequetesTab";
 import {
-  listBusinesses,
+  listApplications,
   listTraces,
   ApiError,
-  type Business,
+  type Application,
   type OperationTrace,
   type StatutTrace,
 } from "@/lib/api";
@@ -33,7 +33,7 @@ function fmt(d: string | null): string {
 }
 
 function ActivitesTab() {
-  const [businesses, setBusinesses] = useState<Business[] | null>(null);
+  const [businesses, setBusinesses] = useState<Application[] | null>(null);
   const [bizError, setBizError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string>("");
 
@@ -41,15 +41,15 @@ function ActivitesTab() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Charge les entreprises RÉELLES du tenant (GET /v1/businesses) pour la sélection.
+  // Charge les applications RÉELLES du tenant (GET /v1/applications) pour la sélection.
   useEffect(() => {
-    listBusinesses()
+    listApplications()
       .then((data) => {
         setBusinesses(data);
         if (data.length > 0) setSelected(data[0].id);
       })
       .catch((err) =>
-        setBizError(err instanceof ApiError ? err.detail || err.title : "Chargement des entreprises impossible.")
+        setBizError(err instanceof ApiError ? err.detail || err.title : "Chargement des applications impossible.")
       );
   }, []);
 
@@ -75,17 +75,17 @@ function ActivitesTab() {
 
       {businesses && businesses.length === 0 && (
         <EmptyState
-          title="Aucune entreprise"
-          description="Créez une entreprise, exécutez une opération, puis revenez consulter les traces d'audit."
-          actionHref="/console/businesses"
-          actionLabel="Créer une entreprise →"
+          title="Aucune application"
+          description="Créez une application, exécutez une opération, puis revenez consulter les traces d'audit."
+          actionHref="/console/applications"
+          actionLabel="Créer une application →"
         />
       )}
 
       {businesses && businesses.length > 0 && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="block flex-1">
-            <span className="mb-1.5 block text-[13px] font-medium text-ink">Entreprise</span>
+            <span className="mb-1.5 block text-[13px] font-medium text-ink">Application</span>
             <select
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
@@ -112,7 +112,7 @@ function ActivitesTab() {
 
       {traces && traces.length === 0 && (
         <div className="mt-8 border border-dashed border-line bg-white p-6 text-sm text-muted">
-          <p className="font-medium text-ink">Aucune trace d&apos;opération pour cette entreprise.</p>
+          <p className="font-medium text-ink">Aucune trace d&apos;opération pour cette application.</p>
           <p className="mt-2">
             C&apos;est normal si vos appels n&apos;ont pas encore <em>exécuté d&apos;opération</em>. Les
             lectures (catalogue, stock, synchronisation) et les tentatives rejetées <em>avant</em> tout

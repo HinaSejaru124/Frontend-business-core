@@ -2,12 +2,13 @@
 
 import { useEffect, useState, Suspense, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import Field from "@/components/Field";
 import PasswordField from "@/components/PasswordField";
 import CodeWindow from "@/components/CodeWindow";
 import { Button } from "@/components/Button";
 import { Banner, OnboardingSteps } from "@/components/Feedback";
-import { login, registerDeveloper, ApiError, type InscriptionResponse } from "@/lib/api";
+import { login, registerDeveloper, adminMe, ApiError, type InscriptionResponse } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { cn } from "@/lib/cn";
 import { IconCheck } from "@/components/icons";
@@ -27,8 +28,8 @@ const SNIP_RES = `→ 201 Created
 const POST_REGISTER_STEPS = [
   { label: "Vérifier votre e-mail de confirmation", done: false },
   { label: "Se connecter avec votre compte", done: false, href: undefined },
-  { label: "Créer une entreprise", done: false, href: "/console/businesses" },
-  { label: "Générer une clé API pour cette entreprise", done: false, href: "/console/api-key" },
+  { label: "Créer une application", done: false, href: "/console/applications" },
+  { label: "Générer une clé API pour cette application", done: false, href: "/console/applications" },
 ];
 
 function LoginFormContent() {
@@ -39,9 +40,12 @@ function LoginFormContent() {
   const tabParam = searchParams.get("tab") === "register" ? "register" : "login";
   const [tab, setTab] = useState<Tab>(tabParam);
 
-  const planParam = (searchParams.get("plan") || "FREE").toUpperCase();
-  const initialPlan = ["FREE", "PRO", "ENTERPRISE"].includes(planParam) ? planParam : "FREE";
-  const [selectedPlan, setSelectedPlan] = useState(initialPlan);
+  // Plan visé depuis la page Tarifs publique (`?plan=CODE`). Purement indicatif : le compte est
+  // toujours créé en gratuit (le backend l'impose). On s'en sert pour informer honnêtement le
+  // visiteur, puis pour l'emmener directement sur l'écran de changement de plan après connexion.
+  const planVise = (searchParams.get("plan") || "").toUpperCase().trim();
+  const planPayantVise = planVise && planVise !== "FREE" ? planVise : null;
+
 
   useEffect(() => {
     if (auth.status === "authed") router.replace("/console");
@@ -55,6 +59,7 @@ function LoginFormContent() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
+  const [entreprise, setEntreprise] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [regConfirm, setRegConfirm] = useState("");
   const [accept, setAccept] = useState(false);
@@ -69,7 +74,12 @@ function LoginFormContent() {
     try {
       await login(principal, password);
       await auth.refresh();
-      router.push("/console");
+      // L'administrateur est routé vers son poste de pilotage ; les développeurs vers leur console —
+      // ou directement sur l'écran de changement de plan s'ils venaient de la page Tarifs publique.
+      const dest = await adminMe()
+        .then(() => "/admin")
+        .catch(() => (planPayantVise ? "/console/pricing" : "/console"));
+      router.push(dest);
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -91,7 +101,7 @@ function LoginFormContent() {
     }
     setRegLoading(true);
     try {
-      const res = await registerDeveloper(firstName, lastName, email, regPassword, selectedPlan);
+      const res = await registerDeveloper(firstName, lastName, email, regPassword, entreprise);
       setRegSuccess(res);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
@@ -272,18 +282,32 @@ function LoginFormContent() {
                       onChange={(e) => setEmail(e.target.value)}
                       required
                     />
-                    <label className="block">
-                      <span className="mb-1.5 block text-[13px] font-medium text-ink">Plan initial</span>
-                      <select
-                        value={selectedPlan}
-                        onChange={(e) => setSelectedPlan(e.target.value)}
-                        className="h-11 w-full border border-line bg-white px-3 text-sm text-body outline-none focus:border-brand"
-                      >
-                        <option value="FREE">FREE — Gratuit pour démarrer</option>
-                        <option value="PRO">PRO — Standard pour production</option>
-                        <option value="ENTERPRISE">ENTERPRISE — Sur devis</option>
-                      </select>
-                    </label>
+                    <Field
+                      label="Entreprise"
+                      id="entreprise"
+                      placeholder="ex. Techfast Technologies"
+                      hint="L'entreprise pour laquelle vous développez — vos applications seront créées ici."
+                      value={entreprise}
+                      onChange={(e) => setEntreprise(e.target.value)}
+                      required
+                    />
+                    {/* Pas de choix de plan à l'inscription : tout compte démarre en gratuit, et un plan
+                        payant s'obtient uniquement par un paiement confirmé (onglet Tarifs de la console).
+                        L'ancien menu déroulant laissait choisir PRO/ENTERPRISE sans payer. */}
+                    <div className="border-l-2 border-brand bg-tint px-3 py-2.5 text-[12.5px] leading-relaxed text-body">
+                      {planPayantVise ? (
+                        <>
+                          Votre compte démarre sur le plan <strong className="text-ink">gratuit</strong>. Vous
+                          pourrez activer <strong className="text-ink">{planPayantVise}</strong> juste après votre
+                          connexion, une fois le paiement confirmé.
+                        </>
+                      ) : (
+                        <>
+                          Votre compte démarre sur le plan <strong className="text-ink">gratuit</strong>. Vous
+                          pourrez passer à un plan supérieur depuis la console, après paiement.
+                        </>
+                      )}
+                    </div>
                     <PasswordField
                       label="Mot de passe"
                       id="new-password"
@@ -311,8 +335,18 @@ function LoginFormContent() {
                         onChange={(e) => setAccept(e.target.checked)}
                         className="mt-0.5 h-4 w-4 flex-none accent-[#1B4DF5]"
                       />
+                      {/* Les documents doivent être consultables AVANT acceptation : sans ces liens,
+                          la case portait sur des textes que personne ne pouvait lire. */}
                       <span className="text-muted">
-                        J&apos;accepte les conditions d&apos;utilisation et la politique de confidentialité.
+                        J&apos;accepte les{" "}
+                        <Link href="/legal/cgu" target="_blank" className="text-brand hover:underline">
+                          conditions d&apos;utilisation
+                        </Link>{" "}
+                        et l&apos;
+                        <Link href="/legal/confidentialite" target="_blank" className="text-brand hover:underline">
+                          avis de confidentialité
+                        </Link>
+                        .
                       </span>
                     </label>
                     {regError && <Banner variant="error">{regError}</Banner>}

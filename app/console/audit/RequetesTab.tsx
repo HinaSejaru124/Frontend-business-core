@@ -4,18 +4,20 @@ import { useEffect, useState } from "react";
 import { LoadingBlock } from "@/components/Feedback";
 import {
   listRequetes,
+  listApplications,
   type RequeteLog,
   type CategorieRequete,
+  type BucketRequete,
   type PeriodeRequete,
   type StatutRequete,
+  type Application,
 } from "@/lib/api";
 import { IconSearch } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
-const CATEGORIES: { code: CategorieRequete | null; label: string }[] = [
+const BUCKETS: { code: BucketRequete | null; label: string }[] = [
   { code: null, label: "Toutes" },
-  { code: "KNL_CORE", label: "Kernel Core" },
-  { code: "BUSINESS_CORE", label: "Business Core" },
+  { code: "API", label: "API Business Core" },
   { code: "APP", label: "Mon application" },
 ];
 const STATUTS: { code: StatutRequete | null; label: string }[] = [
@@ -31,14 +33,14 @@ const PERIODES: { code: PeriodeRequete | null; label: string }[] = [
 ];
 const METHODES = ["", "GET", "POST", "PUT", "PATCH", "DELETE"];
 
+/** Côté développeur, KNL_CORE et BUSINESS_CORE sont une seule et même chose : « API Business Core ».
+ * Le Kernel n'est jamais distingué (le développeur n'a pas à connaître son existence). */
 function CategorieBadge({ categorie }: { categorie: CategorieRequete }) {
-  const style =
-    categorie === "KNL_CORE"
-      ? "border-brand/40 bg-brand/5 text-brand"
-      : categorie === "BUSINESS_CORE"
-        ? "border-ok/60 bg-ok-tint text-ok-strong"
-        : "border-line bg-subtle text-muted";
-  const label = categorie === "KNL_CORE" ? "Kernel Core" : categorie === "BUSINESS_CORE" ? "Business Core" : "Mon appli";
+  const estApp = categorie === "APP";
+  const style = estApp
+    ? "border-line bg-subtle text-muted"
+    : "border-ok/60 bg-ok-tint text-ok-strong";
+  const label = estApp ? "Mon appli" : "API Business Core";
   return (
     <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold", style)}>
       {label}
@@ -69,7 +71,9 @@ function fmt(iso: string): string {
 const TAILLE = 25;
 
 export default function RequetesTab() {
-  const [categorie, setCategorie] = useState<CategorieRequete | null>(null);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [applicationId, setApplicationId] = useState<string>(""); // "" = toutes les applications
+  const [categorie, setCategorie] = useState<BucketRequete | null>(null);
   const [statut, setStatut] = useState<StatutRequete | null>(null);
   const [periode, setPeriode] = useState<PeriodeRequete | null>(null);
   const [methode, setMethode] = useState("");
@@ -82,20 +86,45 @@ export default function RequetesTab() {
   });
 
   useEffect(() => {
+    listApplications().then(setApplications).catch(() => setApplications([]));
+  }, []);
+
+  useEffect(() => {
     setState((s) => ({ ...s, status: "loading" }));
-    listRequetes({ categorie, statut, periode, methode: methode || null, recherche }, page, TAILLE)
+    listRequetes(
+      { applicationId: applicationId || null, categorie, statut, periode, methode: methode || null, recherche },
+      page,
+      TAILLE
+    )
       .then((p) => setState({ status: "ok", items: p.items, total: p.total }))
       .catch(() => setState({ status: "error", items: [], total: 0 }));
-  }, [categorie, statut, periode, methode, recherche, page]);
+  }, [applicationId, categorie, statut, periode, methode, recherche, page]);
 
   const totalPages = Math.max(1, Math.ceil(state.total / TAILLE));
 
   return (
     <div className="mt-8">
+      {/* Sélecteur d'application — on choisit d'abord DE QUELLE application on veut le trafic. */}
+      <div className="rounded-xl border border-line bg-white p-4">
+        <label className="block">
+          <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider text-muted">Application</span>
+          <select
+            value={applicationId}
+            onChange={(e) => { setApplicationId(e.target.value); setPage(0); }}
+            className="h-11 w-full max-w-md rounded-lg border border-line bg-white px-3 text-sm outline-none focus:border-brand"
+          >
+            <option value="">Toutes mes applications</option>
+            {applications.map((a) => (
+              <option key={a.id} value={a.id}>{a.nom}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
       {/* Filtres */}
-      <div className="space-y-3 rounded-xl border border-line bg-white p-4">
+      <div className="mt-4 space-y-3 rounded-xl border border-line bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
-          {CATEGORIES.map((c) => (
+          {BUCKETS.map((c) => (
             <button
               key={c.label}
               onClick={() => { setCategorie(c.code); setPage(0); }}
@@ -150,7 +179,7 @@ export default function RequetesTab() {
           <input
             value={recherche}
             onChange={(e) => { setRecherche(e.target.value); setPage(0); }}
-            placeholder="Rechercher un endpoint (ex. /api/medicaments)…"
+            placeholder="Rechercher un endpoint (ex. /operations)…"
             className="h-9 w-full max-w-sm rounded-lg border border-line bg-white pl-8 pr-3 text-[13px] outline-none focus:border-brand"
           />
         </div>
@@ -234,17 +263,18 @@ export default function RequetesTab() {
         </>
       )}
 
-      {/* Explication honnête des 3 catégories */}
+      {/* Explication : 2 catégories seulement, du point de vue du développeur */}
       <div className="mt-6 rounded-xl border border-line bg-subtle p-5 text-[13px] leading-relaxed text-muted">
-        <p className="mb-2 font-semibold text-ink">Trois catégories de requêtes</p>
+        <p className="mb-2 font-semibold text-ink">Deux types de requêtes</p>
         <p>
-          <strong className="text-ink">Kernel Core</strong> — appels sortants de Business Core vers Kernel (identité, stock, paiement).{" "}
-          <strong className="text-ink">Business Core</strong> — appels reçus par Business Core depuis votre application.{" "}
-          <strong className="text-ink">Mon application</strong> — appels internes à votre propre backend (ex. lecture de votre base locale), rapportés pour information.
+          <strong className="text-ink">API Business Core</strong> — les appels de votre application qui
+          consomment notre API. <strong className="text-ink">Ce sont ces requêtes qui sont facturées</strong> et
+          comptent dans votre quota mensuel.{" "}
+          <strong className="text-ink">Mon application</strong> — les appels internes à votre propre backend
+          (ex. lecture de votre base locale), rapportés pour information et jamais facturés.
         </p>
         <p className="mt-2">
-          Seules <strong className="text-ink">Kernel Core</strong> et <strong className="text-ink">Business Core</strong> sont
-          facturables et comptent dans votre quota mensuel — « Mon application » est affichée à titre indicatif uniquement.
+          Sélectionnez une application ci-dessus pour n&apos;afficher que son trafic.
         </p>
       </div>
     </div>

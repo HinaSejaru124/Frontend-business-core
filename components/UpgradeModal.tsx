@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { getPlans, upgradePlan, ApiError, type Plan } from "@/lib/api";
+import { getPlans, upgradePlan, ApiError, type Plan, type ModePaiement } from "@/lib/api";
 import { Button } from "@/components/Button";
+import PlanCard from "@/components/PlanCard";
 import { IconCheck, IconClose } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
@@ -21,10 +22,10 @@ function fmt(n: number): string {
  * ouverte). Le défilement de la page derrière est verrouillé tant qu'elle est ouverte.
  *
  * Mêmes appels réels que /console/pricing (GET /v1/plans, POST /v1/plan/upgrade), juste présentés en
- * survol plutôt qu'en page dédiée. Deux étapes honnêtes : (1) choisir un plan réel, (2) confirmer — il
- * n'y a pas de vrai formulaire de carte bancaire à afficher puisque le paiement est simulé côté
- * plateforme (Kernel Core indisponible) ; on le dit plutôt que d'inventer un écran de paiement qui ne
- * ferait rien de réel.
+ * survol plutôt qu'en page dédiée. Deux étapes : (1) choisir un plan réel, (2) choisir le mode de
+ * règlement et confirmer. Le paiement est RÉEL : la passerelle accepte le mobile money et la carte
+ * bancaire. Aucun formulaire de carte n'est affiché ici — les coordonnées bancaires sont saisies sur
+ * la page sécurisée de l'organisme de paiement, jamais sur nos serveurs.
  */
 export default function UpgradeModal({
   planActuel,
@@ -40,6 +41,7 @@ export default function UpgradeModal({
   const [selection, setSelection] = useState<Plan | null>(null);
   const [numero, setNumero] = useState("");
   const [numeroErr, setNumeroErr] = useState<string | null>(null);
+  const [mode, setMode] = useState<ModePaiement>("MOBILE_MONEY");
   const [enCours, setEnCours] = useState(false);
   const [resultat, setResultat] = useState<{ type: "ok" | "err"; texte: string } | null>(null);
   const [visible, setVisible] = useState(false);
@@ -83,7 +85,8 @@ export default function UpgradeModal({
   async function confirmer() {
     if (!selection) return;
     const tel = numero.trim();
-    if (!NUMERO_MOBILE_MONEY.test(tel)) {
+    // Le numéro n'est exigé qu'en mobile money : par carte, la saisie se fait chez la passerelle.
+    if (mode === "MOBILE_MONEY" && !NUMERO_MOBILE_MONEY.test(tel)) {
       setNumeroErr("Numéro invalide : 9 chiffres commençant par 6 (ex. 692162333).");
       return;
     }
@@ -91,7 +94,7 @@ export default function UpgradeModal({
     setResultat(null);
     setNumeroErr(null);
     try {
-      const res = await upgradePlan(selection.code, tel);
+      const res = await upgradePlan(selection.code, mode === "MOBILE_MONEY" ? tel : null, mode);
       if (res.statut === "EN_ATTENTE" && res.urlPaiement) {
         // Redirige vers le paiement MyCoolPay ; au retour, /console/pricing finalise (drapeau de session).
         sessionStorage.setItem("bc_paiement_en_cours", "1");
@@ -161,46 +164,19 @@ export default function UpgradeModal({
         {!selection && (
           <div className="mt-6">
             {loading && <div className="text-sm text-muted">Chargement des plans…</div>}
+            {/* Même carte que la page « Tarifs & Consommation » (composant partagé) : prix mis en
+                avant et avantages à coches vertes, identiques dans les deux écrans. */}
             {!loading && (
               <div className="grid gap-4 md:grid-cols-3">
-                {plans.map((p) => {
-                  const actuel = planActuel === p.code;
-                  return (
-                    <div
-                      key={p.code}
-                      className={cn(
-                        "flex flex-col border bg-white p-5",
-                        actuel ? "border-brand shadow-card" : "border-line"
-                      )}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-display text-lg font-bold text-ink">{p.code}</span>
-                        {actuel && (
-                          <span className="border border-brand/35 bg-brand/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
-                            Actuel
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-3 font-display text-2xl font-bold text-ink">
-                        {p.illimite ? "Illimité" : fmt(p.quotaMensuel)}
-                        {!p.illimite && <span className="text-sm font-normal text-muted"> req/mois</span>}
-                      </div>
-                      <div className="mt-1 text-xs text-muted">
-                        {p.prixMensuel > 0 ? `${fmt(p.prixMensuel)} ${p.devise}/mois` : "Gratuit"}
-                      </div>
-                      <div className="mt-4 flex-1" />
-                      <Button
-                        variant={actuel ? "secondary" : "primary"}
-                        size="sm"
-                        disabled={actuel}
-                        className="w-full"
-                        onClick={() => setSelection(p)}
-                      >
-                        {actuel ? "Votre plan" : `Choisir ${p.code}`}
-                      </Button>
-                    </div>
-                  );
-                })}
+                {plans.map((p) => (
+                  <PlanCard
+                    key={p.code}
+                    plan={p}
+                    actuel={planActuel === p.code}
+                    compact
+                    onChoisir={() => setSelection(p)}
+                  />
+                ))}
               </div>
             )}
           </div>
@@ -232,19 +208,60 @@ export default function UpgradeModal({
                   <IconCheck className="h-4 w-4 text-ok" /> Vos clés d&apos;API existantes restent inchangées
                 </li>
               </ul>
+              {/* Choix du mode de règlement : la passerelle accepte le mobile money et la carte. */}
               <div className="mt-4 border-t border-line pt-4">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-muted">
-                  Numéro mobile money (Orange / MTN Money)
-                </label>
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  value={numero}
-                  onChange={(e) => setNumero(e.target.value.replace(/\D/g, "").slice(0, 9))}
-                  placeholder="692162333"
-                  className="mt-1.5 w-full border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand"
-                />
-                {numeroErr && <div className="mt-2 text-xs text-danger">{numeroErr}</div>}
+                <span className="block text-xs font-semibold uppercase tracking-wider text-muted">
+                  Mode de paiement
+                </span>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { id: "MOBILE_MONEY", titre: "Mobile Money", detail: "Orange / MTN Money" },
+                      { id: "CARD", titre: "Carte bancaire", detail: "Visa / Mastercard" },
+                    ] as const
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => {
+                        setMode(m.id);
+                        setNumeroErr(null);
+                      }}
+                      className={cn(
+                        "rounded-xl border px-3 py-2.5 text-left transition-colors",
+                        mode === m.id
+                          ? "border-brand bg-tint"
+                          : "border-line bg-white hover:border-brand/50"
+                      )}
+                    >
+                      <span className="block text-[13px] font-semibold text-ink">{m.titre}</span>
+                      <span className="block text-[11.5px] text-muted">{m.detail}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {mode === "MOBILE_MONEY" ? (
+                  <div className="mt-4">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted">
+                      Numéro mobile money
+                    </label>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      value={numero}
+                      onChange={(e) => setNumero(e.target.value.replace(/\D/g, "").slice(0, 9))}
+                      placeholder="692162333"
+                      className="mt-1.5 w-full border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+                    />
+                    {numeroErr && <div className="mt-2 text-xs text-danger">{numeroErr}</div>}
+                  </div>
+                ) : (
+                  <p className="mt-4 text-xs leading-relaxed text-muted">
+                    Vos coordonnées bancaires sont saisies sur la page sécurisée de l&apos;organisme de
+                    paiement. Elles ne transitent jamais par Business Core.
+                  </p>
+                )}
+
                 <p className="mt-2 text-xs text-muted">
                   Vous serez redirigé vers la page de paiement, puis ramené ici pour activer votre plan.
                 </p>

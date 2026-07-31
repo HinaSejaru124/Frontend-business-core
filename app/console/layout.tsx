@@ -7,25 +7,24 @@ import Logo from "@/components/Logo";
 import { ButtonLink } from "@/components/Button";
 import {
   IconLayers,
-  IconKey,
   IconActivity,
   IconBook,
   IconBolt,
   IconBuilding,
   IconBraces,
-  IconExternal,
   IconLogout,
   IconShield,
 } from "@/components/icons";
 import { useAuth } from "@/lib/auth-context";
-import { API_BASE, adminMe } from "@/lib/api";
+import { adminMe, getEnterpriseStatus, type EnterpriseStatus } from "@/lib/api";
 import { cn } from "@/lib/cn";
+
+const CHEMIN_ENTREPRISE = "/console/enterprise";
 
 const NAV = [
   { href: "/console", label: "Tableau de bord", icon: IconLayers, exact: true },
   { href: "/console/business-types", label: "Types métier", icon: IconBraces },
-  { href: "/console/businesses", label: "Entreprises", icon: IconBuilding },
-  { href: "/console/api-key", label: "Clés d'API", icon: IconKey },
+  { href: "/console/applications", label: "Applications", icon: IconBuilding },
   { href: "/console/audit", label: "Audit", icon: IconActivity },
   { href: "/console/docs", label: "Documentation", icon: IconBook },
   { href: "/console/pricing", label: "Tarifs & Consommation", icon: IconBolt },
@@ -43,6 +42,8 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
   const { status, principal, profil, logout } = useAuth();
   const [sessionExpired, setSessionExpired] = useState(false);
   const [estAdmin, setEstAdmin] = useState(false);
+  const [adminCheckDone, setAdminCheckDone] = useState(false);
+  const [entrepriseStatut, setEntrepriseStatut] = useState<EnterpriseStatus | null>(null);
 
   useEffect(() => {
     function onExpired() {
@@ -52,20 +53,48 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("bc:session-expired", onExpired);
   }, []);
 
-  // L'entrée « Administration » n'apparaît que pour un compte réellement admin (GET /v1/admin/me).
+  // L'administrateur n'est PAS un développeur : s'il atterrit sur la console dev, on le renvoie vers
+  // son poste de pilotage /admin. La console développeur ne comporte plus d'entrée « Administration ».
   useEffect(() => {
     if (status !== "authed") {
       setEstAdmin(false);
+      setAdminCheckDone(false);
       return;
     }
     adminMe()
-      .then(() => setEstAdmin(true))
-      .catch(() => setEstAdmin(false));
-  }, [status]);
+      .then(() => {
+        setEstAdmin(true);
+        router.replace("/admin");
+      })
+      .catch(() => setEstAdmin(false))
+      .finally(() => setAdminCheckDone(true));
+  }, [status, router]);
 
   useEffect(() => {
     if (status === "authed") setSessionExpired(false);
   }, [status]);
+
+  // Thème « Entreprise » : un développeur travaille pour une seule entreprise (= une organisation
+  // kernel). Tant qu'elle n'est pas fixée (choix requis ou nom requis), on bloque l'accès au reste de
+  // la console et on renvoie vers l'écran de sélection — sauf si on y est déjà (évite la boucle).
+  // Réévalué à chaque navigation (pathname en dépendance) pour capter immédiatement le résultat d'une
+  // sélection/provisioning tout juste effectué sur cet écran.
+  useEffect(() => {
+    if (status !== "authed" || !adminCheckDone || estAdmin) return;
+    let vivant = true;
+    getEnterpriseStatus()
+      .then((s) => vivant && setEntrepriseStatut(s))
+      .catch(() => {});
+    return () => {
+      vivant = false;
+    };
+  }, [status, adminCheckDone, estAdmin, pathname]);
+
+  useEffect(() => {
+    if (entrepriseStatut && entrepriseStatut.etat !== "DEFINIE" && pathname !== CHEMIN_ENTREPRISE) {
+      router.replace(CHEMIN_ENTREPRISE);
+    }
+  }, [entrepriseStatut, pathname, router]);
 
   // ── Garde : session en cours de vérification ──
   if (status === "loading") {
@@ -104,6 +133,36 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
     );
   }
 
+  // ── Garde : un administrateur ne voit pas la console développeur, on le renvoie vers /admin ──
+  if (estAdmin) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-subtle">
+        <p className="text-sm text-muted">Redirection vers la console d&apos;administration…</p>
+      </div>
+    );
+  }
+
+  // ── L'écran de sélection d'entreprise se gère seul (pas de sidebar/console tant qu'elle n'est pas fixée) ──
+  if (pathname === CHEMIN_ENTREPRISE) {
+    return <div className="min-h-screen bg-subtle">{children}</div>;
+  }
+
+  // ── Garde : entreprise pas encore résolue — on bloque le reste de la console le temps de la fixer ──
+  if (adminCheckDone && !entrepriseStatut) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-subtle">
+        <p className="text-sm text-muted">Vérification de votre entreprise…</p>
+      </div>
+    );
+  }
+  if (entrepriseStatut && entrepriseStatut.etat !== "DEFINIE") {
+    return (
+      <div className="grid min-h-screen place-items-center bg-subtle">
+        <p className="text-sm text-muted">Redirection vers la sélection de votre entreprise…</p>
+      </div>
+    );
+  }
+
   function onLogout() {
     logout();
     router.push("/");
@@ -115,18 +174,17 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-subtle">
-      {/* ── Sidebar — fond clair, l'item actif se teinte légèrement en bleu.
-           La bordure droite ne s'applique PAS au bandeau du haut (logo) : ainsi la barre
-           supérieure est lisse et continue, avec un seul trait horizontal. ── */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-white md:flex">
-        <div className="flex h-16 flex-none items-center border-b border-line px-6">
+      {/* ── Sidebar bleue (bleu marque, pas un bleu foncé) : la navigation devient un bloc de couleur
+           plein, l'item actif ressort en pastille blanche. ── */}
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-brand md:flex">
+        <div className="flex h-16 flex-none items-center border-b border-white/15 px-6">
           <Link href="/console" aria-label="Business Core">
-            <Logo plain />
+            <Logo plain surDegrade />
           </Link>
         </div>
 
-        {/* Navigation — hover progressif, actif = fond bleu clair + barre bleu foncé */}
-        <nav className="flex-1 overflow-y-auto border-r border-line px-3 py-4">
+        {/* Navigation — inactif : blanc adouci ; actif : pastille blanche, texte bleu */}
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
           {NAV.map((item) => {
             const Icon = item.icon;
             const activeItem = isActive(item);
@@ -135,64 +193,29 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "group relative flex items-center gap-3 overflow-hidden px-3.5 py-3 text-sm transition-all duration-200 ease-out",
+                  "group relative mb-1 flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm transition-all duration-200 ease-out",
                   activeItem
-                    ? "bg-tint font-medium text-ink"
-                    : "text-muted hover:translate-x-0.5 hover:bg-subtle hover:text-ink"
+                    ? "bg-white font-semibold text-brand shadow-sm"
+                    : "text-white/85 hover:bg-white/12 hover:text-white"
                 )}
               >
-                <span
-                  className={cn(
-                    "absolute inset-y-1 left-0 w-[3px] bg-brand transition-transform duration-200 ease-out",
-                    activeItem ? "scale-y-100" : "scale-y-0 group-hover:scale-y-100"
-                  )}
-                  aria-hidden
-                />
                 <Icon
                   className={cn(
                     "h-4 w-4 transition-colors",
-                    activeItem ? "text-brand" : "text-muted group-hover:text-brand"
+                    activeItem ? "text-brand" : "text-white/85 group-hover:text-white"
                   )}
                 />
                 {item.label}
               </Link>
             );
           })}
-
-          {estAdmin && (
-            <div className="mt-4 border-t border-line pt-4">
-              <div className="px-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-muted">
-                Plateforme
-              </div>
-              <Link
-                href="/admin"
-                className="group flex items-center gap-3 px-3.5 py-3 text-sm font-medium text-brand transition-all duration-200 hover:translate-x-0.5 hover:bg-tint"
-              >
-                <IconShield className="h-4 w-4" /> Administration
-              </Link>
-            </div>
-          )}
-
-          <div className="mt-4 border-t border-line pt-4">
-            <div className="px-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-muted">
-              Ressources
-            </div>
-            <a
-              href={`${API_BASE}/swagger-ui.html`}
-              target="_blank"
-              rel="noreferrer"
-              className="group flex items-center gap-3 px-3.5 py-3 text-sm text-muted transition-all duration-200 hover:translate-x-0.5 hover:bg-subtle hover:text-ink"
-            >
-              <IconExternal className="h-4 w-4 transition-colors group-hover:text-brand" /> Swagger UI
-            </a>
-          </div>
         </nav>
 
         {/* Déconnexion */}
-        <div className="flex-none border-r border-t border-line p-3">
+        <div className="flex-none border-t border-white/15 p-3">
           <button
             onClick={onLogout}
-            className="flex w-full items-center gap-3 px-3.5 py-3 text-sm text-danger transition-colors hover:bg-danger/5"
+            className="flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-sm text-white/85 transition-colors hover:bg-white/12 hover:text-white"
           >
             <IconLogout className="h-4 w-4" /> Se déconnecter
           </button>
@@ -202,22 +225,26 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
       {/* ── Zone principale (décalée de la sidebar) ── */}
       <div className="flex min-w-0 flex-1 flex-col md:pl-64">
         {/* Barre supérieure — identité connectée en haut à droite (seul endroit où elle apparaît) */}
-        <header className="sticky top-0 z-30 flex h-16 flex-none items-center justify-between gap-4 border-b border-line bg-tint/80 px-6 backdrop-blur-md md:px-10">
+        {/* Bandeau supérieur bleu, dans la continuité de la sidebar : entreprise à gauche, développeur
+            à droite. Pas de cloche de notification — il n'y a rien de réel à y afficher. */}
+        <header className="sticky top-0 z-30 flex h-16 flex-none items-center justify-between gap-4 bg-brand px-6 md:px-10">
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">Console</div>
-            <div className="truncate font-display text-[15px] font-semibold text-ink">{current}</div>
+            <div className="truncate font-display text-[15px] font-semibold text-white">
+              {profil?.entrepriseNom || "Mon entreprise"}
+            </div>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-white/70">{current}</div>
           </div>
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">
-              <div className="truncate text-[13.5px] font-semibold leading-tight text-ink">
+              <div className="truncate text-[13.5px] font-semibold leading-tight text-white">
                 {principal || "Mon compte"}
               </div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                {profil?.owner ? <span className="text-brand">Owner</span> : "Développeur"}
+              <div className="text-[11px] font-medium uppercase tracking-wider text-white/70">
+                {profil?.owner ? "Owner" : "Développeur"}
                 {profil?.plan && <span> · {profil.plan}</span>}
               </div>
             </div>
-            <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-gradient-to-br from-ink to-[#132a5c] font-mono text-sm font-semibold text-white shadow-glow-sm">
+            <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-white/15 font-mono text-sm font-semibold text-white ring-1 ring-white/25">
               {(principal || "?").charAt(0).toUpperCase()}
             </span>
           </div>

@@ -70,7 +70,9 @@ export default function CodeWindow({
     <div
       ref={ref}
       className={cn(
-        "group overflow-hidden rounded-2xl border border-ink/20 bg-ink text-slate-200 shadow-glow transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-brand/50 hover:shadow-[0_40px_80px_-20px_rgba(27,77,245,.45)]",
+        // `min-w-0 max-w-full` : le bloc doit pouvoir rétrécir sous la largeur de son contenu quand
+        // il est enfant d'une grille/flex, sinon il impose sa largeur à la page entière sur mobile.
+        "group min-w-0 max-w-full overflow-hidden rounded-2xl border border-ink/20 bg-ink text-slate-200 shadow-glow transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-brand/50 hover:shadow-[0_40px_80px_-20px_rgba(27,77,245,.45)]",
         className
       )}
     >
@@ -99,8 +101,13 @@ export default function CodeWindow({
           )}
         </div>
       </div>
-      <div className="no-scrollbar overflow-x-auto p-4">
-        <pre className="whitespace-pre font-mono text-[13px] leading-relaxed">
+      {/* Le code défile HORIZONTALEMENT à l'intérieur du bloc et n'élargit jamais la page.
+          `min-w-0` est indispensable : dans une grille ou un flex, un enfant a `min-width: auto`,
+          donc un <pre> long repoussait la largeur du bloc — et de toute la page — au-delà de l'écran
+          (débordement constaté sur mobile). La police est légèrement réduite sur petit écran pour
+          limiter le défilement. */}
+      <div className="no-scrollbar min-w-0 max-w-full overflow-x-auto p-4">
+        <pre className="whitespace-pre font-mono text-[12px] leading-relaxed sm:text-[13px]">
           {typing ? shown : children}
           {typing && !done && <span className="caret" aria-hidden />}
         </pre>

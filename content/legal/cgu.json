@@ -1,0 +1,1811 @@
+[
+{
+"t": "p",
+"x": "Yowyob Business Core"
+},
+{
+"t": "p",
+"x": "A YOWYOB SYSTEM / UN SYSTÈME YOWYOB"
+},
+{
+"t": "p",
+"x": "CONDITIONS GÉNÉRALES D’UTILISATION ET DE SERVICES"
+},
+{
+"t": "p",
+"x": "TERMS OF USE AND SERVICES"
+},
+{
+"t": "p",
+"x": "Plateforme API déclarative de gestion générique des cœurs de métier au-dessus du Yowyob Kernel"
+},
+{
+"t": "p",
+"x": "Declarative API platform for generic business-core management above the Yowyob Kernel"
+},
+{
+"t": "p",
+"x": "IMPORTANT / IMPORTANT — Business Core interprète et exécute des modèles métier déclarés par les organisations. Il ne valide pas automatiquement la légalité, l’exactitude, la sécurité sectorielle, la fiscalité ou l’adéquation opérationnelle de chaque métier configuré. / Business Core interprets and executes business models declared by organisations. It does not automatically validate the legality, accuracy, sector safety, tax treatment or operational suitability of each configured business."
+},
+{
+"t": "h",
+"n": 2,
+"x": "Contrôle du document / Document control"
+},
+{
+"t": "p",
+"x": "Champ / Field"
+},
+{
+"t": "p",
+"x": "Valeur / Value"
+},
+{
+"t": "p",
+"x": "Statut / Status"
+},
+{
+"t": "p",
+"x": "Bêta publiée / Published Beta"
+},
+{
+"t": "p",
+"x": "Version"
+},
+{
+"t": "p",
+"x": "1.0"
+},
+{
+"t": "p",
+"x": "Date"
+},
+{
+"t": "p",
+"x": "29 juillet 2026 / 29 July 2026"
+},
+{
+"t": "p",
+"x": "Éditeur / Publisher"
+},
+{
+"t": "p",
+"x": "Yowyob Inc. Ltd"
+},
+{
+"t": "p",
+"x": "Système / System"
+},
+{
+"t": "p",
+"x": "Yowyob Business Core"
+},
+{
+"t": "p",
+"x": "Document"
+},
+{
+"t": "p",
+"x": "CGU / Terms of Use and Services"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Périmètre du système / System scope"
+},
+{
+"t": "p",
+"x": "Portail public, documentation, console développeur, API REST, Swagger/OpenAPI, webhooks, applications Web/PWA/mobile intégrées, environnements de test et de production / Public portal, documentation, developer console, REST API, Swagger/OpenAPI, webhooks, integrated Web/PWA/mobile applications, test and production environments"
+},
+{
+"t": "p",
+"x": "Canal / Channel"
+},
+{
+"t": "p",
+"x": "Composants / Components"
+},
+{
+"t": "p",
+"x": "Portée / Scope"
+},
+{
+"t": "p",
+"x": "Web"
+},
+{
+"t": "p",
+"x": "Site public, tarifs, documentation, console, gestion des tenants et audit / Public site, pricing, documentation, console, tenant management and audit"
+},
+{
+"t": "p",
+"x": "Navigateurs desktop et mobiles / Desktop and mobile browsers"
+},
+{
+"t": "p",
+"x": "PWA / Mobile"
+},
+{
+"t": "p",
+"x": "Console installable ou fonctions embarquées dans les applications clientes / Installable console or functions embedded in customer applications"
+},
+{
+"t": "p",
+"x": "Selon activation et magasin / Subject to enablement and app store"
+},
+{
+"t": "p",
+"x": "API REST"
+},
+{
+"t": "p",
+"x": "Types, offres, acteurs, règles, opérations, transactions, configuration et traces / Types, offers, actors, rules, operations, transactions, configuration and traces"
+},
+{
+"t": "p",
+"x": "Intégrateurs et applications / Integrators and applications"
+},
+{
+"t": "p",
+"x": "Kernel & services"
+},
+{
+"t": "p",
+"x": "Identité, JWT, stock, vente, caisse, paiement, notification, recherche ou autres services communs / Identity, JWT, stock, sales, cash, payment, notification, search or other shared services"
+},
+{
+"t": "p",
+"x": "Selon contrat et configuration / Subject to contract and configuration"
+},
+{
+"t": "p",
+"x": "Webhooks & events"
+},
+{
+"t": "p",
+"x": "Notifications d’état, intégrations, reprises, observabilité et automatisations / Status notifications, integrations, retries, observability and automation"
+},
+{
+"t": "p",
+"x": "Destinations autorisées / Authorised destinations"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Principales références juridiques / Main legal references"
+},
+{
+"t": "p",
+"x": "Français"
+},
+{
+"t": "p",
+"x": "Loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel au Cameroun et textes d’application applicables."
+},
+{
+"t": "p",
+"x": "Loi n° 2010/021 du 21 décembre 2010 régissant le commerce électronique et décret n° 2011/1521/PM du 15 juin 2011."
+},
+{
+"t": "p",
+"x": "Loi n° 2010/012 du 21 décembre 2010 relative à la cybersécurité et à la cybercriminalité, ainsi que réglementation des communications électroniques."
+},
+{
+"t": "p",
+"x": "Actes uniformes OHADA et règles camerounaises applicables aux contrats, sociétés, preuve, comptabilité, fiscalité, consommation, publicité, concurrence et propriété intellectuelle."
+},
+{
+"t": "p",
+"x": "Réglementations CEMAC/BEAC/COBAC relatives aux paiements, à la monnaie électronique et à la lutte contre le blanchiment lorsque des fonctions réglementées sont effectivement activées."
+},
+{
+"t": "p",
+"x": "Règles sectorielles propres au métier déclaré, notamment santé, transport, éducation, finance, commerce, assurance, agriculture, sécurité, emploi ou administration, lorsque concernées."
+},
+{
+"t": "p",
+"x": "English"
+},
+{
+"t": "p",
+"x": "Law No. 2024/017 of 23 December 2024 relating to personal data protection in Cameroon and applicable implementing instruments."
+},
+{
+"t": "p",
+"x": "Law No. 2010/021 of 21 December 2010 governing electronic commerce and Decree No. 2011/1521/PM of 15 June 2011."
+},
+{
+"t": "p",
+"x": "Law No. 2010/012 of 21 December 2010 on cybersecurity and cybercrime, together with electronic communications regulation."
+},
+{
+"t": "p",
+"x": "Applicable OHADA Uniform Acts and Cameroonian rules on contracts, companies, evidence, accounting, tax, consumer protection, advertising, competition and intellectual property."
+},
+{
+"t": "p",
+"x": "Applicable CEMAC/BEAC/COBAC payment, electronic-money and anti-money-laundering rules where regulated functions are actually enabled."
+},
+{
+"t": "p",
+"x": "Sector-specific rules for the declared business, including health, transport, education, finance, commerce, insurance, agriculture, security, employment or public administration where relevant."
+},
+{
+"t": "p",
+"x": "Réserve / Qualification — Cette liste est indicative et ne remplace pas l’analyse des lois sectorielles, du pays de l’utilisateur, de l’activité configurée ou des traitements effectivement réalisés. / This list is indicative and does not replace analysis of sector-specific law, the user’s country, the configured activity or the processing actually performed."
+},
+{
+"t": "h",
+"n": 2,
+"x": "PARTIE I — FRANÇAIS"
+},
+{
+"t": "p",
+"x": "Entrée en vigueur : 29 juillet 2026"
+},
+{
+"t": "p",
+"x": "Principe directeur — Business Core fournit une infrastructure générique déclarative. L’Organisation reste propriétaire de sa logique métier, de ses choix de configuration et de la relation avec ses propres utilisateurs, sauf engagement écrit contraire."
+},
+{
+"t": "h",
+"n": 2,
+"x": "1. Éditeur, objet et rôle du service"
+},
+{
+"t": "p",
+"x": "Yowyob Inc. Ltd, société de droit camerounais, édite Yowyob Business Core. Le service permet de décrire un métier sous forme de données, de versionner ce modèle et d’exécuter des opérations au-dessus du Yowyob Kernel au moyen d’API, de règles et de workflows génériques."
+},
+{
+"t": "p",
+"x": "Sauf contrat contraire, Yowyob agit comme fournisseur de plateforme. L’Organisation conçoit le métier, définit les finalités, règles, rôles, offres, paramètres et contrôles, et reste responsable du service final présenté à ses clients, employés, partenaires ou bénéficiaires."
+},
+{
+"t": "h",
+"n": 2,
+"x": "2. Définitions"
+},
+{
+"t": "p",
+"x": "« Organisation » : entité créant un tenant, un modèle métier ou une application; « Intégrateur » : développeur ou prestataire reliant un système; « Type métier » : schéma versionné; « Offre » : unité de valeur et capacités; « Acteur » : opérateur ou bénéficiaire; « Règle » : déclencheur, condition et effet; « Opération » : workflow exécuté; « Transaction » : échange de valeur; « Configuration » : paramètres; « Kernel » : noyau de services communs Yowyob."
+},
+{
+"t": "p",
+"x": "« Environnement » désigne notamment sandbox, test, préproduction ou production; « Trace » désigne un journal technique ou fonctionnel; « Données du tenant » désigne les modèles, paramètres, opérations, contenus et données transmis pour le compte de l’Organisation."
+},
+{
+"t": "h",
+"n": 2,
+"x": "3. Acceptation et hiérarchie contractuelle"
+},
+{
+"t": "p",
+"x": "La création d’un compte, d’un tenant, d’une clé, d’un modèle, l’appel d’une API ou l’utilisation de la console vaut acceptation des présentes CGU par l’utilisateur autorisé. L’administrateur garantit son pouvoir d’engager l’Organisation."
+},
+{
+"t": "p",
+"x": "Le contrat d’entreprise, le bon de commande, les SLA, l’accord de traitement, les conditions tarifaires et la documentation versionnée priment pour leur objet. Une documentation technique ne peut supprimer une garantie légale impérative."
+},
+{
+"t": "h",
+"n": 2,
+"x": "4. Éligibilité, pouvoirs et conformité sectorielle"
+},
+{
+"t": "p",
+"x": "L’Organisation maintient son existence, ses licences, assurances, habilitations, déclarations et autorisations. Elle évalue si son activité peut légalement être automatisée, externalisée, hébergée ou traitée dans les territoires concernés."
+},
+{
+"t": "p",
+"x": "Les secteurs réglementés ou à risque élevé exigent une validation juridique, métier, sécurité et, lorsque nécessaire, humaine avant production. Une clé d’API ou un environnement opérationnel ne constitue pas un agrément."
+},
+{
+"t": "h",
+"n": 2,
+"x": "5. Comptes, tenants, rôles et moindre privilège"
+},
+{
+"t": "p",
+"x": "Chaque tenant est administré selon le moindre privilège. Les rôles propriétaire, administrateur, développeur, opérateur, auditeur, support, finance ou lecture seule sont séparés lorsque le risque le justifie. Les comptes partagés sont évités."
+},
+{
+"t": "p",
+"x": "L’Organisation révoque rapidement les accès lors d’un départ, changement de fonction, perte d’appareil ou incident. Elle active MFA lorsque disponible et conserve des coordonnées de récupération exactes."
+},
+{
+"t": "h",
+"n": 2,
+"x": "6. Clés API, JWT, secrets et authentification"
+},
+{
+"t": "p",
+"x": "Les clés, secrets clients, jetons JWT, certificats, mots de passe, clés de signature et webhooks sont confidentiels. Ils ne doivent pas être placés dans un dépôt public, une application cliente non protégée, une URL, un journal non filtré ou un support non chiffré."
+},
+{
+"t": "p",
+"x": "L’authentification peut être déléguée au Kernel. L’Organisation reste responsable de l’identité et des autorisations qu’elle transmet. Une clé compromise doit être révoquée et remplacée sans délai."
+},
+{
+"t": "h",
+"n": 2,
+"x": "7. Bêta publiée, essais, plans et quotas"
+},
+{
+"t": "p",
+"x": "Certaines fonctions sont proposées en bêta, essai gratuit ou préversion. Elles peuvent évoluer, être limitées, nécessiter une migration ou ne pas bénéficier du même niveau de support qu’une offre générale."
+},
+{
+"t": "p",
+"x": "Les quotas, limites de débit, volumes, rétentions, environnements, fonctionnalités et niveaux de support sont indiqués dans l’offre. Le contournement par multiplication de comptes, clés, IP ou tenants est interdit."
+},
+{
+"t": "h",
+"n": 2,
+"x": "8. Déclaration des types métier"
+},
+{
+"t": "p",
+"x": "L’Organisation décrit la structure de son métier, ses versions, capacités, contraintes et métadonnées. Elle vérifie cohérence, noms, unités, relations, cardinalités, valeurs par défaut, compatibilité et effets sur les données existantes."
+},
+{
+"t": "p",
+"x": "Business Core peut refuser un schéma invalide ou dangereux, sans garantir qu’un schéma accepté soit complet, légal ou adapté au domaine."
+},
+{
+"t": "h",
+"n": 2,
+"x": "9. Versionnement, épinglage et migrations"
+},
+{
+"t": "p",
+"x": "Une entreprise peut être épinglée à une version pour stabiliser son comportement. Toute évolution incompatible fait l’objet d’une nouvelle version, d’un plan de migration, de tests et d’une stratégie de retour."
+},
+{
+"t": "p",
+"x": "L’Organisation ne modifie pas rétroactivement une règle au détriment d’une opération conclue sans base contractuelle. Les migrations conservent, lorsque requis, la preuve de l’ancienne version et des transformations."
+},
+{
+"t": "h",
+"n": 2,
+"x": "10. Offres et unités de valeur"
+},
+{
+"t": "p",
+"x": "Les offres décrivent des produits, services, droits, ressources ou autres unités de valeur, avec prix, capacités, disponibilité et conditions. L’Organisation garantit l’exactitude des descriptions, montants, taxes, unités, restrictions et droits."
+},
+{
+"t": "p",
+"x": "Une capacité technique telle que STOCKABLE, RESERVABLE, LIVRABLE ou PAYABLE n’établit pas à elle seule la réalité physique, la conformité, la propriété, la disponibilité ou la sécurité de l’offre."
+},
+{
+"t": "h",
+"n": 2,
+"x": "11. Acteurs, rôles et bénéficiaires"
+},
+{
+"t": "p",
+"x": "L’Organisation définit qui peut initier, approuver, exécuter, recevoir ou contester une opération. Elle vérifie l’identité, la capacité, la séparation des tâches, les conflits d’intérêts et les délégations nécessaires."
+},
+{
+"t": "p",
+"x": "Les données d’acteurs ne doivent pas être surcollectées. Les rôles métier ne remplacent pas les droits d’accès techniques et inversement."
+},
+{
+"t": "h",
+"n": 2,
+"x": "12. Règles déclaratives"
+},
+{
+"t": "p",
+"x": "Une règle associe un déclencheur, une condition et un effet. L’Organisation documente sa finalité, son ordre de priorité, ses exceptions, ses limites, ses dépendances, sa date d’effet et son comportement en cas de données manquantes."
+},
+{
+"t": "p",
+"x": "Les règles discriminatoires, opaques, illégales, incohérentes ou susceptibles de produire un dommage grave sans contrôle sont interdites. Les changements importants sont testés et approuvés."
+},
+{
+"t": "h",
+"n": 2,
+"x": "13. Opérations et workflows"
+},
+{
+"t": "p",
+"x": "Une opération peut comporter validations, étapes, délais, appels externes, états, compensation et résultat synchrone ou différé. Un statut 202 indique une prise en charge, non une réussite définitive."
+},
+{
+"t": "p",
+"x": "L’application cliente doit afficher l’état réel, gérer les délais et ne pas présenter une opération en attente comme conclue. Les tâches humaines requises ne doivent pas être masquées."
+},
+{
+"t": "h",
+"n": 2,
+"x": "14. Transactions et échanges de valeur"
+},
+{
+"t": "p",
+"x": "La façade transactionnelle peut orchestrer vente, stock, caisse, paiement ou autres échanges. Business Core n’est pas automatiquement un établissement financier, un système comptable certifié, un assureur, un transporteur ou le vendeur du bien."
+},
+{
+"t": "p",
+"x": "L’Organisation assure les pièces, rapprochements, taxes, factures, autorisations, politiques de remboursement et obligations de conservation applicables."
+},
+{
+"t": "h",
+"n": 2,
+"x": "15. Configuration et paramètres"
+},
+{
+"t": "p",
+"x": "Les paramètres globaux et propres au tenant sont documentés, validés et limités. Les valeurs sensibles ou dangereuses disposent de bornes, droits et historique appropriés."
+},
+{
+"t": "p",
+"x": "Une erreur de configuration peut affecter de nombreuses opérations. L’Organisation utilise revue à quatre yeux, environnement de test, sauvegarde et procédures de restauration lorsque le risque l’exige."
+},
+{
+"t": "h",
+"n": 2,
+"x": "16. Kernel et services partagés"
+},
+{
+"t": "p",
+"x": "Business Core orchestre des services communs Yowyob, notamment identité, stock, vente, caisse, paiement, notification, recherche ou stockage, selon activation. Chaque service conserve ses propres conditions, responsabilités et limites."
+},
+{
+"t": "p",
+"x": "L’inspiration d’une architecture fédérée de type Google.com ne crée aucune affiliation, approbation, licence ou identité technique avec Google."
+},
+{
+"t": "h",
+"n": 2,
+"x": "17. Exécution synchrone, différée et statuts"
+},
+{
+"t": "p",
+"x": "Une réponse immédiate peut être complète, partielle ou provisoire. Les clients interrogent le statut, consomment les événements et gèrent les expirations. Les appels ne doivent pas être répétés aveuglément après un timeout."
+},
+{
+"t": "p",
+"x": "Les codes HTTP, erreurs RFC 7807, identifiants de corrélation et messages doivent être traités conformément à la documentation versionnée."
+},
+{
+"t": "h",
+"n": 2,
+"x": "18. Idempotence, reprise et déduplication"
+},
+{
+"t": "p",
+"x": "Les opérations créant une valeur, un débit, une réservation ou une écriture utilisent une clé d’idempotence unique et stable pendant la fenêtre publiée. L’Organisation protège cette clé contre la réutilisation incohérente."
+},
+{
+"t": "p",
+"x": "Une reprise ne doit pas créer un double paiement, double stock, double avantage ou double notification. Les systèmes partenaires doivent également être idempotents."
+},
+{
+"t": "h",
+"n": 2,
+"x": "19. Compensation, annulation et réconciliation"
+},
+{
+"t": "p",
+"x": "Une compensation vise à restaurer un état fonctionnel après échec, sans garantir l’effacement matériel de tous les effets externes. Les opérations irréversibles ou partiellement exécutées exigent une procédure métier."
+},
+{
+"t": "p",
+"x": "L’Organisation rapproche régulièrement Business Core avec les systèmes sources, traite les écarts, documente les corrections et conserve l’auteur, le motif et la preuve."
+},
+{
+"t": "h",
+"n": 2,
+"x": "20. Isolation multi-tenant et RLS"
+},
+{
+"t": "p",
+"x": "L’isolation par Row-Level Security et autres contrôles réduit les risques d’accès croisé. L’Organisation ne doit pas désactiver, contourner ou partager des identifiants de tenant de manière non autorisée."
+},
+{
+"t": "p",
+"x": "Les intégrateurs testent les contrôles d’autorisation, évitent les identifiants prédictibles et signalent toute fuite potentielle. Aucun contrôle unique ne remplace une défense en profondeur."
+},
+{
+"t": "h",
+"n": 2,
+"x": "21. Traces, audit et preuve électronique"
+},
+{
+"t": "p",
+"x": "Business Core peut journaliser acteur, opération, statut, durée, tenant, version, horodatage, IP, appareil, clé, erreurs et événements de sécurité. Les traces sont protégées contre l’altération et accessibles selon les rôles."
+},
+{
+"t": "p",
+"x": "Les journaux constituent des éléments techniques soumis au droit applicable; ils ne prouvent pas automatiquement la réalité physique, la volonté juridique ou la culpabilité d’une personne."
+},
+{
+"t": "h",
+"n": 2,
+"x": "22. API, webhooks et intégrations"
+},
+{
+"t": "p",
+"x": "L’Intégrateur respecte schémas, versions, signatures, quotas, délais, sécurité TLS, validation des entrées et journalisation. Il vérifie les certificats, signatures et destinations des webhooks."
+},
+{
+"t": "p",
+"x": "Les intégrations tierces sont sous la responsabilité de leur opérateur. Yowyob peut suspendre une destination compromise, générant des boucles, fuites, erreurs massives ou abus."
+},
+{
+"t": "h",
+"n": 2,
+"x": "23. Qualité des données et données sources"
+},
+{
+"t": "p",
+"x": "L’Organisation garantit la licéité, l’exactitude, la complétude, la fraîcheur et la provenance des données qu’elle injecte. Elle ne doit pas utiliser Business Core pour légitimer un registre faux, incomplet ou obtenu illicitement."
+},
+{
+"t": "p",
+"x": "Les champs obligatoires et validations techniques ne remplacent pas les contrôles métier. Les données critiques doivent être confirmées auprès de la source appropriée."
+},
+{
+"t": "h",
+"n": 2,
+"x": "24. Automatisation, recommandations et intelligence artificielle"
+},
+{
+"t": "p",
+"x": "Des outils peuvent proposer un schéma, une règle, un mapping, une anomalie ou une optimisation. Ces suggestions sont indicatives, peuvent être inexactes ou biaisées et doivent être validées avant activation."
+},
+{
+"t": "p",
+"x": "Les données d’un tenant ne servent pas à entraîner un modèle général sans base, information, contrat et choix requis. Les décisions significatives concernant une personne ne reposent pas exclusivement sur un résultat automatisé non vérifié."
+},
+{
+"t": "h",
+"n": 2,
+"x": "25. Usages interdits et systèmes à risque élevé"
+},
+{
+"t": "p",
+"x": "Sont interdits : fraude, blanchiment, contournement réglementaire, malware, surveillance illégale, discrimination, manipulation, exploitation de mineurs, armes ou contenus illicites, atteinte aux droits, extraction massive non autorisée, attaque, test de sécurité sans permission ou reconstruction du service."
+},
+{
+"t": "p",
+"x": "Les usages vitaux, médicaux, judiciaires, policiers, financiers, de crédit, d’emploi, d’assurance ou de sécurité critique nécessitent un cadre spécifique, des contrôles humains, une analyse de risque et les autorisations applicables."
+},
+{
+"t": "h",
+"n": 2,
+"x": "26. Sandbox, tests et passage en production"
+},
+{
+"t": "p",
+"x": "Les données réelles ne doivent pas être utilisées en test sans nécessité et protection. Les jeux de données sont synthétiques ou minimisés. Les environnements et clés sont séparés."
+},
+{
+"t": "p",
+"x": "Avant production, l’Organisation réalise tests fonctionnels, charge, sécurité, reprise, autorisations, confidentialité, idempotence, compensation, accessibilité et conformité, puis documente l’acceptation."
+},
+{
+"t": "h",
+"n": 2,
+"x": "27. Abonnements, facturation et taxes"
+},
+{
+"t": "p",
+"x": "Les prix, appels, stockage, trafic, environnements, support, services tiers et dépassements sont définis par l’offre. Les taxes, frais de réseau, paiement, messagerie et matériels sont supportés par la partie désignée."
+},
+{
+"t": "p",
+"x": "L’essai peut être limité ou révoqué en cas d’abus. Un impayé peut entraîner restriction après préavis raisonnable, sans supprimer les obligations de restitution ou de conservation."
+},
+{
+"t": "h",
+"n": 2,
+"x": "28. Propriété intellectuelle"
+},
+{
+"t": "p",
+"x": "Yowyob conserve ses logiciels, API, modèles génériques, documentation, marques, interfaces et savoir-faire. L’Organisation conserve ses modèles métier, données, marques, règles et contenus, sous réserve des droits de tiers."
+},
+{
+"t": "p",
+"x": "La licence accordée à Yowyob est limitée à la fourniture, sécurité, support et amélioration du service. Le feedback peut être utilisé sans divulguer les secrets ou réaffecter les données personnelles."
+},
+{
+"t": "h",
+"n": 2,
+"x": "29. Confidentialité"
+},
+{
+"t": "p",
+"x": "Chaque partie protège les informations non publiques, clés, architectures, prix, modèles, opérations et rapports reçus. L’accès est limité au besoin d’en connaître et les sous-traitants sont liés par des obligations appropriées."
+},
+{
+"t": "p",
+"x": "La confidentialité ne couvre pas les informations devenues publiques sans faute, déjà connues, développées indépendamment ou légalement exigées, sous réserve d’information lorsque permise."
+},
+{
+"t": "h",
+"n": 2,
+"x": "30. Protection des données personnelles"
+},
+{
+"t": "p",
+"x": "L’Avis de confidentialité précise les rôles, finalités, données, droits, rétention, transferts et sécurité. L’Organisation est généralement responsable du traitement de ses données métier; Yowyob peut être sous-traitant et responsable distinct pour comptes, sécurité, facturation et obligations légales."
+},
+{
+"t": "p",
+"x": "L’Organisation signe les accords nécessaires, informe les personnes, traite les demandes et configure la minimisation. Elle n’injecte pas de données sensibles sans nécessité, base et garanties."
+},
+{
+"t": "h",
+"n": 2,
+"x": "31. Données hors du Cloud Yowyob"
+},
+{
+"t": "p",
+"x": "Toute donnée exportée vers un CRM, ERP, data lake, tableur, appareil, email, sauvegarde, cloud, API, webhook ou prestataire externe relève de l’entité qui décide l’export. Elle assure base, sécurité, accès, conservation, suppression, droits et incidents."
+},
+{
+"t": "p",
+"x": "La suppression dans Business Core ne supprime pas automatiquement les copies, caches, journaux ou sauvegardes externes."
+},
+{
+"t": "h",
+"n": 2,
+"x": "32. Sécurité et notification des incidents"
+},
+{
+"t": "p",
+"x": "Chaque partie applique des mesures proportionnées : chiffrement, MFA, contrôle d’accès, RLS, rotation des secrets, sauvegardes, surveillance, tests, correctifs et plan de réponse. L’Organisation sécurise son code, ses appareils et intégrations."
+},
+{
+"t": "p",
+"x": "Toute suspicion de compromission, accès croisé, perte de clé, injection, altération ou indisponibilité significative est signalée rapidement avec les informations disponibles et sans détruire les preuves."
+},
+{
+"t": "h",
+"n": 2,
+"x": "33. Documentation, support et changements techniques"
+},
+{
+"t": "p",
+"x": "La documentation décrit l’état publié de l’API mais peut comporter des erreurs. Les versions, dépréciations et fenêtres de migration sont communiquées selon l’offre et l’urgence."
+},
+{
+"t": "p",
+"x": "Le support n’assume pas la conception juridique ou sectorielle du métier. L’Organisation fournit des reproductions minimales et évite d’envoyer des secrets ou données excessives dans un ticket."
+},
+{
+"t": "h",
+"n": 2,
+"x": "34. Disponibilité, maintenance et continuité"
+},
+{
+"t": "p",
+"x": "Yowyob vise une disponibilité raisonnable, sans garantir un service continu, sans erreur ou compatible avec tout système. Maintenance, réseau, dépendances, force majeure, attaque ou fournisseur peuvent affecter le service."
+},
+{
+"t": "p",
+"x": "L’Organisation prévoit mode dégradé, files d’attente, reprise, surveillance, sauvegarde et procédure manuelle pour les opérations critiques."
+},
+{
+"t": "h",
+"n": 2,
+"x": "35. Suspension, résiliation et réversibilité"
+},
+{
+"t": "p",
+"x": "Yowyob peut limiter ou suspendre un compte, une clé, un tenant ou une opération pour sécurité, illégalité, abus, impayé, risque tiers ou violation substantielle. Une urgence peut justifier une action immédiate suivie d’un examen."
+},
+{
+"t": "p",
+"x": "À la fin, les parties organisent export, restitution, suppression, rétention probatoire, révocation des clés, arrêt des webhooks et migration selon contrat et loi."
+},
+{
+"t": "h",
+"n": 2,
+"x": "36. Garanties et exclusions"
+},
+{
+"t": "p",
+"x": "Chaque partie garantit son pouvoir et ses droits. Yowyob garantit fournir le service avec un soin professionnel raisonnable, sans garantir qu’un modèle métier produira le résultat économique, réglementaire ou opérationnel attendu."
+},
+{
+"t": "p",
+"x": "Les informations, exemples et snippets sont fournis pour assistance et doivent être testés. Aucune clause n’exclut une garantie impérative."
+},
+{
+"t": "h",
+"n": 2,
+"x": "37. Responsabilité et indemnisation"
+},
+{
+"t": "p",
+"x": "Chaque partie répond de ses fautes, obligations et systèmes sous contrôle. Yowyob n’est pas responsable des règles, données, offres, décisions, transactions ou intégrations conçues par l’Organisation, sauf faute propre."
+},
+{
+"t": "p",
+"x": "Les plafonds et exclusions éventuels figurent au contrat commercial et ne s’appliquent pas lorsqu’interdits, notamment en cas de fraude, faute lourde, atteinte intentionnelle ou responsabilité obligatoire."
+},
+{
+"t": "h",
+"n": 2,
+"x": "38. Droit applicable et différends"
+},
+{
+"t": "p",
+"x": "Les présentes CGU sont régies par le droit camerounais, sous réserve des règles impératives applicables. Les parties recherchent d’abord une résolution documentée par le support et les responsables contractuels."
+},
+{
+"t": "p",
+"x": "À défaut, la juridiction compétente ou le mécanisme convenu s’applique. Les mesures urgentes de sécurité, confidentialité, propriété intellectuelle ou données restent disponibles."
+},
+{
+"t": "h",
+"n": 2,
+"x": "39. Modifications et contacts"
+},
+{
+"t": "p",
+"x": "Les modifications portent une date et, lorsqu’elles sont substantielles, font l’objet d’une information et d’un délai raisonnable, sauf urgence légale ou de sécurité."
+},
+{
+"t": "p",
+"x": "Contacts : legal@yowyob.com; privacy@yowyob.com; support@yowyob.com. Portail : https://business-core.yowyob.com/."
+},
+{
+"t": "h",
+"n": 2,
+"x": "Annexe A — Les sept briques du modèle"
+},
+{
+"t": "p",
+"x": "Brique"
+},
+{
+"t": "p",
+"x": "Objet"
+},
+{
+"t": "p",
+"x": "Contrôles minimaux"
+},
+{
+"t": "p",
+"x": "Types métier"
+},
+{
+"t": "p",
+"x": "Schéma versionné du domaine"
+},
+{
+"t": "p",
+"x": "Version, compatibilité, migration, validation"
+},
+{
+"t": "p",
+"x": "Offres"
+},
+{
+"t": "p",
+"x": "Unités de valeur et capacités"
+},
+{
+"t": "p",
+"x": "Description, prix, unités, droits, disponibilité"
+},
+{
+"t": "p",
+"x": "Acteurs"
+},
+{
+"t": "p",
+"x": "Opérateurs et bénéficiaires"
+},
+{
+"t": "p",
+"x": "Identité, rôle, séparation, habilitation"
+},
+{
+"t": "p",
+"x": "Règles"
+},
+{
+"t": "p",
+"x": "Déclencheur → condition → effet"
+},
+{
+"t": "p",
+"x": "Priorité, exception, test, traçabilité"
+},
+{
+"t": "p",
+"x": "Opérations"
+},
+{
+"t": "p",
+"x": "Workflows exécutables"
+},
+{
+"t": "p",
+"x": "États, délai, idempotence, compensation"
+},
+{
+"t": "p",
+"x": "Transactions"
+},
+{
+"t": "p",
+"x": "Échanges de valeur"
+},
+{
+"t": "p",
+"x": "Pièce, rapprochement, taxe, preuve"
+},
+{
+"t": "p",
+"x": "Configuration"
+},
+{
+"t": "p",
+"x": "Paramètres globaux et tenant"
+},
+{
+"t": "p",
+"x": "Bornes, droits, historique, revue"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Annexe B — Matrice des responsabilités"
+},
+{
+"t": "p",
+"x": "Acteur"
+},
+{
+"t": "p",
+"x": "Responsabilités principales"
+},
+{
+"t": "p",
+"x": "Ne doit pas être présumé"
+},
+{
+"t": "p",
+"x": "Yowyob"
+},
+{
+"t": "p",
+"x": "Infrastructure, sécurité plateforme, API, isolation, support contractuel"
+},
+{
+"t": "p",
+"x": "Concepteur ou garant du métier du client"
+},
+{
+"t": "p",
+"x": "Organisation"
+},
+{
+"t": "p",
+"x": "Finalités, modèle, règles, données, utilisateurs, conformité et exploitation"
+},
+{
+"t": "p",
+"x": "Simple utilisateur sans responsabilité"
+},
+{
+"t": "p",
+"x": "Intégrateur"
+},
+{
+"t": "p",
+"x": "Code, clés, mappings, tests, sécurité, webhooks et documentation"
+},
+{
+"t": "p",
+"x": "Mandataire de Yowyob sans écrit"
+},
+{
+"t": "p",
+"x": "Utilisateur final"
+},
+{
+"t": "p",
+"x": "Usage loyal, exactitude et protection du compte"
+},
+{
+"t": "p",
+"x": "Partie directe au contrat d’entreprise Yowyob sauf indication"
+},
+{
+"t": "p",
+"x": "Fournisseur tiers"
+},
+{
+"t": "p",
+"x": "Service, sécurité et obligations propres"
+},
+{
+"t": "p",
+"x": "Sous contrôle intégral de Yowyob"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Annexe C — Cycle minimal d’une opération"
+},
+{
+"t": "p",
+"x": "Étape"
+},
+{
+"t": "p",
+"x": "État indicatif"
+},
+{
+"t": "p",
+"x": "Contrôles"
+},
+{
+"t": "p",
+"x": "Réception"
+},
+{
+"t": "p",
+"x": "Acceptée / rejetée"
+},
+{
+"t": "p",
+"x": "Auth, tenant, schéma, quota, idempotence"
+},
+{
+"t": "p",
+"x": "Validation"
+},
+{
+"t": "p",
+"x": "Valide / incomplète"
+},
+{
+"t": "p",
+"x": "Règles, droits, données, dépendances"
+},
+{
+"t": "p",
+"x": "Exécution"
+},
+{
+"t": "p",
+"x": "En cours / attente externe"
+},
+{
+"t": "p",
+"x": "Étapes, délai, corrélation, sécurité"
+},
+{
+"t": "p",
+"x": "Finalisation"
+},
+{
+"t": "p",
+"x": "Complétée / partielle / échouée"
+},
+{
+"t": "p",
+"x": "Résultat, pièce, notification"
+},
+{
+"t": "p",
+"x": "Compensation"
+},
+{
+"t": "p",
+"x": "Annulée / à traiter"
+},
+{
+"t": "p",
+"x": "Effets irréversibles, responsable, preuve"
+},
+{
+"t": "p",
+"x": "Réconciliation"
+},
+{
+"t": "p",
+"x": "Conforme / écart"
+},
+{
+"t": "p",
+"x": "Source, rapprochement, correction, audit"
+},
+{
+"t": "h",
+"n": 2,
+"x": "PART II — ENGLISH"
+},
+{
+"t": "p",
+"x": "Effective date: 29 July 2026"
+},
+{
+"t": "p",
+"x": "Core principle — Business Core provides generic declarative infrastructure. The Organisation retains ownership of its business logic, configuration choices and relationship with its users unless expressly agreed otherwise."
+},
+{
+"t": "h",
+"n": 2,
+"x": "1. Publisher, purpose and service role"
+},
+{
+"t": "p",
+"x": "Yowyob Inc. Ltd publishes Yowyob Business Core. The service allows a business domain to be declared as data, versioned and executed above the Yowyob Kernel through APIs, rules and generic workflows."
+},
+{
+"t": "p",
+"x": "Unless otherwise agreed, Yowyob is the platform provider. The Organisation designs the domain, purposes, rules, roles, offers, settings and controls and remains responsible for the final service offered to customers, staff, partners or beneficiaries."
+},
+{
+"t": "h",
+"n": 2,
+"x": "2. Definitions"
+},
+{
+"t": "p",
+"x": "“Organisation” means a tenant or application owner; “Integrator” means a developer or provider connecting a system; “Business Type” means a versioned schema; “Offer” means a unit of value and capabilities; “Actor” means operator or beneficiary; “Rule” means trigger, condition and effect; “Operation” means executed workflow; “Transaction” means value exchange; “Configuration” means settings; “Kernel” means Yowyob shared services."
+},
+{
+"t": "p",
+"x": "“Environment” includes sandbox, test, staging and production; “Trace” means a technical or functional log; “Tenant Data” means models, settings, operations, content and data submitted for the Organisation."
+},
+{
+"t": "h",
+"n": 2,
+"x": "3. Acceptance and contract hierarchy"
+},
+{
+"t": "p",
+"x": "Creating an account, tenant, key or model, calling an API or using the console constitutes acceptance by an authorised user. The administrator warrants authority to bind the Organisation."
+},
+{
+"t": "p",
+"x": "The enterprise agreement, order form, SLA, data-processing agreement, pricing and versioned documentation prevail for their subject matter. Technical documentation does not waive mandatory legal rights."
+},
+{
+"t": "h",
+"n": 2,
+"x": "4. Eligibility, authority and sector compliance"
+},
+{
+"t": "p",
+"x": "The Organisation maintains its legal status, licences, insurance, approvals and declarations. It assesses whether its activity may lawfully be automated, outsourced, hosted or processed in relevant territories."
+},
+{
+"t": "p",
+"x": "Regulated or high-risk sectors require legal, domain, security and, where needed, human validation before production. An API key is not a regulatory approval."
+},
+{
+"t": "h",
+"n": 2,
+"x": "5. Accounts, tenants, roles and least privilege"
+},
+{
+"t": "p",
+"x": "Each tenant uses least privilege and separates owner, administrator, developer, operator, auditor, support, finance and read-only roles where justified. Shared accounts are avoided."
+},
+{
+"t": "p",
+"x": "Access is promptly revoked on departure, role change, lost device or incident. MFA is enabled where available."
+},
+{
+"t": "h",
+"n": 2,
+"x": "6. API keys, JWT, secrets and authentication"
+},
+{
+"t": "p",
+"x": "Keys, client secrets, JWTs, certificates, passwords and signing keys are confidential and must not be placed in public repositories, unprotected clients, URLs or unfiltered logs."
+},
+{
+"t": "p",
+"x": "Authentication may be delegated to the Kernel. The Organisation remains responsible for identities and authorisations it sends. Compromised credentials must be revoked and rotated."
+},
+{
+"t": "h",
+"n": 2,
+"x": "7. Published beta, trials, plans and quotas"
+},
+{
+"t": "p",
+"x": "Some functions are beta, trial or preview and may change, be limited, require migration or have reduced support."
+},
+{
+"t": "p",
+"x": "Quotas, rate limits, retention, environments, functions and support are defined in the offer. Circumvention through multiple accounts, keys, IPs or tenants is prohibited."
+},
+{
+"t": "h",
+"n": 2,
+"x": "8. Declaring business types"
+},
+{
+"t": "p",
+"x": "The Organisation defines the domain structure, versions, capabilities, constraints and metadata and checks consistency, units, relationships, cardinalities, defaults and compatibility."
+},
+{
+"t": "p",
+"x": "Business Core may reject an invalid or unsafe schema without warranting that an accepted schema is complete, lawful or suitable."
+},
+{
+"t": "h",
+"n": 2,
+"x": "9. Versioning, pinning and migrations"
+},
+{
+"t": "p",
+"x": "A business instance may be pinned to a version. Incompatible changes require a new version, migration plan, testing and rollback strategy."
+},
+{
+"t": "p",
+"x": "Rules must not be changed retroactively to defeat concluded operations without a lawful contractual basis. Required evidence of prior versions is preserved."
+},
+{
+"t": "h",
+"n": 2,
+"x": "10. Offers and units of value"
+},
+{
+"t": "p",
+"x": "Offers describe products, services, rights, resources or other units of value. The Organisation ensures descriptions, amounts, taxes, units, restrictions and rights are accurate."
+},
+{
+"t": "p",
+"x": "A technical capability such as STOCKABLE or PAYABLE does not prove physical existence, compliance, title, availability or safety."
+},
+{
+"t": "h",
+"n": 2,
+"x": "11. Actors, roles and beneficiaries"
+},
+{
+"t": "p",
+"x": "The Organisation defines who may initiate, approve, execute, receive or challenge an operation and verifies identity, capacity, segregation and delegation."
+},
+{
+"t": "p",
+"x": "Business roles and technical permissions are both required and should not be conflated."
+},
+{
+"t": "h",
+"n": 2,
+"x": "12. Declarative rules"
+},
+{
+"t": "p",
+"x": "A rule combines trigger, condition and effect. Purpose, priority, exceptions, limits, dependencies, effective date and missing-data behaviour are documented."
+},
+{
+"t": "p",
+"x": "Illegal, discriminatory, opaque or dangerous rules are prohibited. Material changes are tested and approved."
+},
+{
+"t": "h",
+"n": 2,
+"x": "13. Operations and workflows"
+},
+{
+"t": "p",
+"x": "Operations may include validation, steps, timeouts, external calls, states, compensation and synchronous or deferred results. A 202 response means accepted for processing, not completed."
+},
+{
+"t": "p",
+"x": "Client applications must display actual status and handle delay instead of presenting a pending operation as final."
+},
+{
+"t": "h",
+"n": 2,
+"x": "14. Transactions and value exchanges"
+},
+{
+"t": "p",
+"x": "The transaction facade may orchestrate sales, stock, cash, payment or other exchanges. Business Core is not automatically a financial institution, certified accounting system, insurer, carrier or seller."
+},
+{
+"t": "p",
+"x": "The Organisation handles evidence, reconciliation, tax, invoicing, authorisation, refunds and statutory retention."
+},
+{
+"t": "h",
+"n": 2,
+"x": "15. Configuration and settings"
+},
+{
+"t": "p",
+"x": "Global and tenant settings are documented, validated and bounded. Sensitive settings use appropriate rights and history."
+},
+{
+"t": "p",
+"x": "Misconfiguration can affect many operations. Four-eyes review, testing, backup and restoration are used where justified."
+},
+{
+"t": "h",
+"n": 2,
+"x": "16. Kernel and shared services"
+},
+{
+"t": "p",
+"x": "Business Core may orchestrate shared Yowyob identity, stock, sales, cash, payment, notification, search or storage services. Each service retains its own terms and limits."
+},
+{
+"t": "p",
+"x": "Architectural inspiration from integrated ecosystems such as Google.com creates no affiliation, approval, licence or technical identity with Google."
+},
+{
+"t": "h",
+"n": 2,
+"x": "17. Synchronous and deferred execution"
+},
+{
+"t": "p",
+"x": "Immediate responses may be complete, partial or provisional. Clients query status, consume events and handle expiry rather than blindly retrying after timeout."
+},
+{
+"t": "p",
+"x": "HTTP codes, RFC 7807 errors and correlation identifiers are handled under versioned documentation."
+},
+{
+"t": "h",
+"n": 2,
+"x": "18. Idempotency, retries and deduplication"
+},
+{
+"t": "p",
+"x": "Value-creating, debiting, reserving or posting operations use a unique stable idempotency key during the published window."
+},
+{
+"t": "p",
+"x": "Retries must not create duplicate payments, stock, benefits or notifications. Partner systems should also be idempotent."
+},
+{
+"t": "h",
+"n": 2,
+"x": "19. Compensation, reversal and reconciliation"
+},
+{
+"t": "p",
+"x": "Compensation aims to restore a functional state after failure and may not erase every external effect. Irreversible or partial operations require a business procedure."
+},
+{
+"t": "p",
+"x": "The Organisation reconciles with source systems, resolves differences and records actor, reason and evidence."
+},
+{
+"t": "h",
+"n": 2,
+"x": "20. Multi-tenant isolation and RLS"
+},
+{
+"t": "p",
+"x": "Row-Level Security and other controls reduce cross-tenant access. Tenant identifiers and controls must not be disabled, bypassed or improperly shared."
+},
+{
+"t": "p",
+"x": "Integrators test authorisation and report potential leakage. No single control replaces defence in depth."
+},
+{
+"t": "h",
+"n": 2,
+"x": "21. Traces, audit and electronic evidence"
+},
+{
+"t": "p",
+"x": "Business Core may log actor, operation, status, duration, tenant, version, timestamp, IP, device, key, error and security event with role-based access."
+},
+{
+"t": "p",
+"x": "Logs are technical evidence subject to law and do not automatically prove physical reality, legal intent or personal guilt."
+},
+{
+"t": "h",
+"n": 2,
+"x": "22. APIs, webhooks and integrations"
+},
+{
+"t": "p",
+"x": "Integrators follow schemas, versions, signatures, quotas, TLS, input validation and logging and verify webhook signatures and destinations."
+},
+{
+"t": "p",
+"x": "Third-party integrations are controlled by their operators. Yowyob may suspend a compromised or abusive destination."
+},
+{
+"t": "h",
+"n": 2,
+"x": "23. Data quality and source records"
+},
+{
+"t": "p",
+"x": "The Organisation ensures lawful origin, accuracy, completeness and currency of submitted data. Business Core must not be used to legitimise false or unlawfully obtained records."
+},
+{
+"t": "p",
+"x": "Technical required fields do not replace domain checks. Critical data is confirmed at the appropriate source."
+},
+{
+"t": "h",
+"n": 2,
+"x": "24. Automation, recommendations and AI"
+},
+{
+"t": "p",
+"x": "Tools may suggest schemas, rules, mappings, anomalies or optimisation. Suggestions may be wrong or biased and require validation."
+},
+{
+"t": "p",
+"x": "Tenant data is not used to train a general model without a basis, notice, contract and required choice. Significant personal decisions are not based solely on unreviewed automation."
+},
+{
+"t": "h",
+"n": 2,
+"x": "25. Prohibited and high-risk uses"
+},
+{
+"t": "p",
+"x": "Fraud, money laundering, malware, unlawful surveillance, discrimination, manipulation, child exploitation, unlawful weapons/content, rights violations, unauthorised extraction, attacks and unapproved security testing are prohibited."
+},
+{
+"t": "p",
+"x": "Life-critical, medical, judicial, policing, credit, employment, insurance and safety-critical uses require specific controls, human oversight, risk assessment and approvals."
+},
+{
+"t": "h",
+"n": 2,
+"x": "26. Sandbox, testing and production release"
+},
+{
+"t": "p",
+"x": "Real data is not used in testing without necessity and safeguards. Synthetic or minimised data and separate keys are preferred."
+},
+{
+"t": "p",
+"x": "Before production the Organisation tests function, load, security, recovery, permissions, privacy, idempotency, compensation, accessibility and compliance."
+},
+{
+"t": "h",
+"n": 2,
+"x": "27. Subscriptions, billing and taxes"
+},
+{
+"t": "p",
+"x": "Pricing, calls, storage, traffic, environments, support and third-party services are set in the offer. Applicable taxes and designated third-party charges remain payable."
+},
+{
+"t": "p",
+"x": "Trials may be limited or revoked for abuse. Non-payment may result in restriction after reasonable notice."
+},
+{
+"t": "h",
+"n": 2,
+"x": "28. Intellectual property"
+},
+{
+"t": "p",
+"x": "Yowyob retains its software, generic models, APIs, documentation, marks and know-how. The Organisation retains its domain models, data, marks, rules and content subject to third-party rights."
+},
+{
+"t": "p",
+"x": "The licence to Yowyob is limited to delivery, security, support and improvement."
+},
+{
+"t": "h",
+"n": 2,
+"x": "29. Confidentiality"
+},
+{
+"t": "p",
+"x": "Each party protects non-public keys, architecture, pricing, models, operations and reports with need-to-know access and appropriate downstream duties."
+},
+{
+"t": "p",
+"x": "Standard exceptions apply to lawfully public, already known, independently developed or legally required information."
+},
+{
+"t": "h",
+"n": 2,
+"x": "30. Personal data protection"
+},
+{
+"t": "p",
+"x": "The Privacy Notice describes roles, purposes, rights, retention, transfers and security. The Organisation is generally controller for domain data; Yowyob may be processor and separate controller for accounts, security, billing and legal duties."
+},
+{
+"t": "p",
+"x": "The Organisation signs required agreements, informs people, handles requests and minimises data."
+},
+{
+"t": "h",
+"n": 2,
+"x": "31. Data outside Yowyob Cloud"
+},
+{
+"t": "p",
+"x": "The entity exporting data to CRM, ERP, data lake, spreadsheet, device, email, backup, cloud, API, webhook or external provider is responsible for legal basis, security, access, retention, deletion, rights and incidents."
+},
+{
+"t": "p",
+"x": "Deletion in Business Core does not automatically erase external copies, caches, logs or backups."
+},
+{
+"t": "h",
+"n": 2,
+"x": "32. Security and incident notification"
+},
+{
+"t": "p",
+"x": "Each party uses proportionate encryption, MFA, access control, RLS, secret rotation, backup, monitoring, testing, patching and response plans."
+},
+{
+"t": "p",
+"x": "Suspected compromise, cross-tenant access, key loss, injection, alteration or material outage is promptly reported while preserving evidence."
+},
+{
+"t": "h",
+"n": 2,
+"x": "33. Documentation, support and technical changes"
+},
+{
+"t": "p",
+"x": "Documentation describes the published API but may contain errors. Versions, deprecations and migration windows are communicated according to the offer and urgency."
+},
+{
+"t": "p",
+"x": "Support does not design the legal or sector framework and tickets must avoid unnecessary secrets or personal data."
+},
+{
+"t": "h",
+"n": 2,
+"x": "34. Availability, maintenance and continuity"
+},
+{
+"t": "p",
+"x": "Yowyob seeks reasonable availability without guaranteeing uninterrupted or error-free operation. Network, dependencies, maintenance, attacks and force majeure may affect service."
+},
+{
+"t": "p",
+"x": "The Organisation plans degraded mode, queues, recovery, monitoring, backups and manual procedures for critical operations."
+},
+{
+"t": "h",
+"n": 2,
+"x": "35. Suspension, termination and reversibility"
+},
+{
+"t": "p",
+"x": "Yowyob may restrict or suspend a key, account, tenant or operation for security, illegality, abuse, non-payment, third-party harm or material breach. Urgent action may be immediate."
+},
+{
+"t": "p",
+"x": "Exit covers export, return, deletion, evidentiary retention, key revocation, webhook shutdown and migration under contract and law."
+},
+{
+"t": "h",
+"n": 2,
+"x": "36. Warranties and disclaimers"
+},
+{
+"t": "p",
+"x": "Each party warrants authority and rights. Yowyob provides the service with reasonable professional care but does not warrant the business, regulatory or economic outcome of a customer model."
+},
+{
+"t": "p",
+"x": "Examples and snippets require testing. Mandatory warranties remain unaffected."
+},
+{
+"t": "h",
+"n": 2,
+"x": "37. Liability and indemnity"
+},
+{
+"t": "p",
+"x": "Each party is responsible for its own faults and systems. Yowyob is not responsible for customer-designed rules, data, offers, decisions, transactions or integrations except for Yowyob’s own fault."
+},
+{
+"t": "p",
+"x": "Commercial caps apply only as lawfully agreed and not where prohibited."
+},
+{
+"t": "h",
+"n": 2,
+"x": "38. Governing law and disputes"
+},
+{
+"t": "p",
+"x": "These Terms are governed by Cameroonian law subject to mandatory rules. Parties first seek documented resolution through support and contract owners."
+},
+{
+"t": "p",
+"x": "The competent court or agreed mechanism applies if unresolved, without preventing urgent security, confidentiality, IP or data relief."
+},
+{
+"t": "h",
+"n": 2,
+"x": "39. Amendments and contacts"
+},
+{
+"t": "p",
+"x": "Changes are dated and material changes receive appropriate notice and a reasonable period unless legal or security urgency requires otherwise."
+},
+{
+"t": "p",
+"x": "Contacts: legal@yowyob.com; privacy@yowyob.com; support@yowyob.com. Portal: https://business-core.yowyob.com/."
+},
+{
+"t": "h",
+"n": 2,
+"x": "Appendix A — The seven model building blocks"
+},
+{
+"t": "p",
+"x": "Building block"
+},
+{
+"t": "p",
+"x": "Purpose"
+},
+{
+"t": "p",
+"x": "Minimum controls"
+},
+{
+"t": "p",
+"x": "Business Types"
+},
+{
+"t": "p",
+"x": "Versioned domain schema"
+},
+{
+"t": "p",
+"x": "Version, compatibility, migration, validation"
+},
+{
+"t": "p",
+"x": "Offers"
+},
+{
+"t": "p",
+"x": "Units of value and capabilities"
+},
+{
+"t": "p",
+"x": "Description, price, units, rights, availability"
+},
+{
+"t": "p",
+"x": "Actors"
+},
+{
+"t": "p",
+"x": "Operators and beneficiaries"
+},
+{
+"t": "p",
+"x": "Identity, role, segregation, authority"
+},
+{
+"t": "p",
+"x": "Rules"
+},
+{
+"t": "p",
+"x": "Trigger → condition → effect"
+},
+{
+"t": "p",
+"x": "Priority, exception, testing, traceability"
+},
+{
+"t": "p",
+"x": "Operations"
+},
+{
+"t": "p",
+"x": "Executable workflows"
+},
+{
+"t": "p",
+"x": "States, timeout, idempotency, compensation"
+},
+{
+"t": "p",
+"x": "Transactions"
+},
+{
+"t": "p",
+"x": "Value exchanges"
+},
+{
+"t": "p",
+"x": "Evidence, reconciliation, tax, proof"
+},
+{
+"t": "p",
+"x": "Configuration"
+},
+{
+"t": "p",
+"x": "Global and tenant settings"
+},
+{
+"t": "p",
+"x": "Bounds, rights, history, review"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Appendix B — Responsibility matrix"
+},
+{
+"t": "p",
+"x": "Actor"
+},
+{
+"t": "p",
+"x": "Main responsibilities"
+},
+{
+"t": "p",
+"x": "Must not be assumed"
+},
+{
+"t": "p",
+"x": "Yowyob"
+},
+{
+"t": "p",
+"x": "Infrastructure, platform security, API, isolation and contracted support"
+},
+{
+"t": "p",
+"x": "Designer or guarantor of the customer domain"
+},
+{
+"t": "p",
+"x": "Organisation"
+},
+{
+"t": "p",
+"x": "Purposes, model, rules, data, users, compliance and operations"
+},
+{
+"t": "p",
+"x": "A user with no responsibility"
+},
+{
+"t": "p",
+"x": "Integrator"
+},
+{
+"t": "p",
+"x": "Code, keys, mappings, tests, security, webhooks and documentation"
+},
+{
+"t": "p",
+"x": "Yowyob agent without written appointment"
+},
+{
+"t": "p",
+"x": "End user"
+},
+{
+"t": "p",
+"x": "Fair use, accuracy and account protection"
+},
+{
+"t": "p",
+"x": "Direct party to Yowyob enterprise agreement unless stated"
+},
+{
+"t": "p",
+"x": "Third-party provider"
+},
+{
+"t": "p",
+"x": "Own service, security and legal duties"
+},
+{
+"t": "p",
+"x": "Fully controlled by Yowyob"
+},
+{
+"t": "h",
+"n": 2,
+"x": "Appendix C — Minimum operation lifecycle"
+},
+{
+"t": "p",
+"x": "Stage"
+},
+{
+"t": "p",
+"x": "Indicative state"
+},
+{
+"t": "p",
+"x": "Controls"
+},
+{
+"t": "p",
+"x": "Receipt"
+},
+{
+"t": "p",
+"x": "Accepted / rejected"
+},
+{
+"t": "p",
+"x": "Auth, tenant, schema, quota, idempotency"
+},
+{
+"t": "p",
+"x": "Validation"
+},
+{
+"t": "p",
+"x": "Valid / incomplete"
+},
+{
+"t": "p",
+"x": "Rules, rights, data, dependencies"
+},
+{
+"t": "p",
+"x": "Execution"
+},
+{
+"t": "p",
+"x": "Running / external wait"
+},
+{
+"t": "p",
+"x": "Steps, timeout, correlation, security"
+},
+{
+"t": "p",
+"x": "Finalisation"
+},
+{
+"t": "p",
+"x": "Completed / partial / failed"
+},
+{
+"t": "p",
+"x": "Result, evidence, notification"
+},
+{
+"t": "p",
+"x": "Compensation"
+},
+{
+"t": "p",
+"x": "Reversed / manual action"
+},
+{
+"t": "p",
+"x": "Irreversible effects, owner, evidence"
+},
+{
+"t": "p",
+"x": "Reconciliation"
+},
+{
+"t": "p",
+"x": "Matched / discrepancy"
+},
+{
+"t": "p",
+"x": "Source, correction, audit"
+}
+]

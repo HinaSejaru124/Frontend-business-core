@@ -236,6 +236,36 @@ function LoginFormContent() {
                       </p>
                     </div>
 
+                    {/* Identifiant de connexion : la plateforme d'identité en génère un en @yowyob.com,
+                        et l'adresse personnelle ne permet PAS de se connecter. Sans l'afficher ici, le
+                        développeur ne peut pas le deviner et reste bloqué au login. */}
+                    {regSuccess.identifiantConnexion && (
+                      <div className="border-l-2 border-brand bg-tint px-4 py-3">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-brand">
+                          Votre identifiant de connexion
+                        </div>
+                        <div className="mt-1.5 flex items-center gap-2">
+                          <code className="min-w-0 flex-1 select-all break-all font-mono text-[13.5px] font-semibold text-ink">
+                            {regSuccess.identifiantConnexion}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigator.clipboard.writeText(regSuccess.identifiantConnexion as string)
+                            }
+                            className="flex-none text-[12px] font-medium text-brand hover:underline"
+                          >
+                            Copier
+                          </button>
+                        </div>
+                        <p className="mt-2 text-[12px] leading-relaxed text-body">
+                          Conservez-le : c&apos;est avec lui que vous vous connectez, et non avec{" "}
+                          <strong className="text-ink">{email}</strong>, qui sert uniquement à vérifier
+                          votre compte.
+                        </p>
+                      </div>
+                    )}
+
                     <Banner variant="info">{regSuccess.message}</Banner>
 
                     <OnboardingSteps steps={POST_REGISTER_STEPS} title="Prochaines étapes" />
@@ -245,7 +275,8 @@ function LoginFormContent() {
                       className="w-full"
                       onClick={() => {
                         setTab("login");
-                        setPrincipal(email);
+                        // Pré-remplir avec l'identifiant @yowyob.com, seul valide au login.
+                        setPrincipal(regSuccess.identifiantConnexion || email);
                         setRegSuccess(null);
                       }}
                     >

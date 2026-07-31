@@ -146,6 +146,8 @@ export function logout(): void {
 export type InscriptionResponse = {
   plan: string;
   message: string;
+  /** Adresse @yowyob.com à utiliser pour se connecter — l'e-mail personnel ne le permet pas. */
+  identifiantConnexion?: string | null;
 };
 
 /** POST /v1/registration — crée un compte développeur (public). `entreprise` deviendra son organisation

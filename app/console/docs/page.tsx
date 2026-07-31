@@ -53,7 +53,7 @@ const INDEX_STATIQUE: EntreeRecherche[] = [
   { id: "demarrage", titre: "Se connecter en ligne de commande", categorie: "Guide", motsCles: "login curl jwt token accessToken bearer session" },
   { id: "etape-type", titre: "1. Créer un type métier", categorie: "Guide", motsCles: "business-types code nom domainCode brouillon creer modele" },
   { id: "etape-version", titre: "2. Déclarer offres, rôles, règles, opérations", categorie: "Guide", motsCles: "offers roles rules operations saga etapes version contenu declarer" },
-  { id: "etape-publier", titre: "3. Publier la version puis le type", categorie: "Guide", motsCles: "publish publier immuable fige version type" },
+  { id: "etape-publier", titre: "3. Publier le type puis la version", categorie: "Guide", motsCles: "publish publier immuable fige version type" },
   { id: "etape-application", titre: "4. Créer l'application", categorie: "Guide", motsCles: "applications creer nom typeId versionNumber contrat callbackUrl cycle de vie" },
   { id: "etape-cle", titre: "5. Obtenir et gérer la clé API", categorie: "Guide", motsCles: "api-keys cle secret creer generer revoquer renommer rotation copier reveler" },
   { id: "cle-workflow", titre: "Workflow complet pour générer une clé API", categorie: "Clés API", motsCles: "etapes obtenir cle api generer parcours console ecran onglet" },
@@ -454,7 +454,7 @@ export default function ConsoleDocsPage() {
               lignes={[
                 [<Code key="a">categorie</Code>, "OPERATEUR · BENEFICIAIRE"],
                 [<Code key="b">formePrix</Code>, "FIXE · GRATUIT · SUR_DEVIS"],
-                [<Code key="c">capacites</Code>, "STOCKABLE · PLANIFIABLE · RESERVABLE · RECURRENT"],
+                [<Code key="c">capacites</Code>, "STOCKABLE (seule active aujourd'hui) · PLANIFIABLE, RESERVABLE, RECURRENT : declarees mais pas encore executees par le moteur — elles renvoient 422"],
                 [
                   <Code key="d">declencheur</Code>,
                   "AVANT_OPERATION · APRES_OPERATION · AVANT_VENTE · APRES_VENTE · AVANT_ENCAISSEMENT · APRES_ENCAISSEMENT · AVANT_RESERVATION · AVANT_LIVRAISON",
@@ -497,7 +497,7 @@ export default function ConsoleDocsPage() {
               Dans le type, déclarez vos offres, rôles, règles et opérations. Tant que la version est en brouillon,
               tout reste modifiable.
             </Etape>
-            <Etape n={4} titre="Publier la version, puis le type">
+            <Etape n={4} titre="Publier le type, puis créer et publier sa version">
               La publication fige la version (immuable) et rend le type utilisable. C&apos;est ce qui protège vos
               applications en production d&apos;un changement accidentel.
             </Etape>
@@ -537,8 +537,9 @@ export default function ConsoleDocsPage() {
         >
           <SousSection id="etape-type" titre="1. Créer un type métier">
             <p className="mt-2 text-sm leading-relaxed text-body">
-              Le type naît en <Code>BROUILLON</Code> et reçoit automatiquement sa version 1. Le <Code>code</Code> doit
-              être unique chez vous — c&apos;est votre identifiant stable, en majuscules par convention.
+              Le type naît en <Code>BROUILLON</Code>, <strong>sans aucune version</strong> : tant qu&apos;il
+              n&apos;est pas publié, toute création de version est refusée (<Code>409</Code>). Le <Code>code</Code>
+              doit être unique chez vous — c&apos;est votre identifiant stable, en majuscules par convention.
             </p>
             <CodeWindow className="mt-5" filename="type-metier.sh" lang="bash" copyText={CODE_TYPE}>
               {CODE_TYPE}
@@ -568,8 +569,9 @@ export default function ConsoleDocsPage() {
 
           <SousSection id="etape-publier" titre="3. Publier">
             <p className="mt-2 text-sm leading-relaxed text-body">
-              Deux publications distinctes, dans cet ordre : la <strong>version</strong> (qui devient immuable), puis
-              le <strong>type</strong> (qui devient utilisable pour créer des applications).
+              Deux publications distinctes, dans cet ordre précis : le <strong>type</strong> d&apos;abord,
+              la <strong>version</strong> ensuite. C&apos;est la publication du type qui autorise la création de
+              versions ; publier la version la rend immuable et utilisable par une application.
             </p>
             <CodeWindow className="mt-5" filename="publier.sh" lang="bash" copyText={CODE_PUBLIER}>
               {CODE_PUBLIER}
@@ -645,7 +647,7 @@ export default function ConsoleDocsPage() {
                 Onglet <strong>Opérations</strong> : les actes métier (ex. <Code>vente</Code>), avec leurs étapes
                 ordonnées. C&apos;est ce que votre backend appellera plus tard.
               </Etape>
-              <Etape n={6} titre="Publier la version, puis le type">
+              <Etape n={6} titre="Publier le type, puis la version">
                 Publiez d&apos;abord la <strong>version</strong> (elle devient immuable), puis le{" "}
                 <strong>type</strong>. Tant que ces deux publications ne sont pas faites, le type{" "}
                 <strong>n&apos;apparaîtra pas</strong> dans la liste au moment de créer une application.

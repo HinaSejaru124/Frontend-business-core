@@ -11,22 +11,9 @@ import {
   type BusinessType,
 } from "@/lib/api";
 import { IconBuilding, IconPlus, IconSearch } from "@/components/icons";
+import { etat } from "@/lib/format";
+import EtatBadge from "@/components/EtatBadge";
 import { cn } from "@/lib/cn";
-
-function StatutBadge({ value }: { value: string }) {
-  const actif = value === "ACTIVE";
-  const style = actif
-    ? "text-ok-strong border-ok/60 bg-ok-tint"
-    : value === "FERMEE"
-      ? "text-muted border-line bg-subtle"
-      : "text-brand border-brand/40 bg-brand/5";
-  return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold", style)}>
-      {actif && <span className="h-1.5 w-1.5 rounded-full bg-ok" />}
-      {value}
-    </span>
-  );
-}
 
 export default function ApplicationsPage() {
   const [applications, setApplications] = useState<Application[] | null>(null);
@@ -80,8 +67,7 @@ export default function ApplicationsPage() {
     <div className="animate-fade-up">
       <div className="flex flex-col justify-between gap-4 border-b border-line pb-6 sm:flex-row sm:items-end">
         <div>
-          <div className="text-[12px] font-semibold uppercase tracking-wider text-brand">Portail développeur</div>
-          <h1 className="mt-2 font-display text-3xl font-bold text-ink">Applications</h1>
+          <h1 className="text-2xl font-bold text-ink">Applications</h1>
           <p className="mt-1 text-sm text-muted">
             Chaque application regroupe, en une seule fiche, sa configuration API (URLs du contrat), ses
             clés, son profil et ses paramètres métier.
@@ -107,13 +93,13 @@ export default function ApplicationsPage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Rechercher une application…"
-              className="h-9 w-full rounded-lg border border-line bg-white pl-9 pr-3 text-[13px] text-ink outline-none focus:border-brand"
+              className="h-9 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-[13px] text-ink outline-none focus:border-brand"
             />
           </div>
           <FiltreSelect value={statut} onChange={setStatut}>
             <option value="">Tous les statuts</option>
             {statuts.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>{etat(s)}</option>
             ))}
           </FiltreSelect>
           <FiltreSelect value={typeFiltre} onChange={setTypeFiltre}>
@@ -149,14 +135,14 @@ export default function ApplicationsPage() {
         {applications && applications.length > 0 && filtrees.length > 0 && (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {filtrees.map((a) => (
-              <div key={a.id} className="flex flex-col border border-line bg-white p-5 card-hover">
+              <div key={a.id} className="flex flex-col rounded-xl border border-line bg-surface p-5">
                 <div className="flex items-start justify-between gap-3">
                   <span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-tint text-brand">
                     <IconBuilding className="h-4.5 w-4.5" />
                   </span>
-                  <StatutBadge value={a.cycleVie} />
+                  <EtatBadge code={a.cycleVie} />
                 </div>
-                <h2 className="mt-3 truncate font-display text-lg font-bold text-ink" title={a.nom}>
+                <h2 className="mt-3 truncate text-lg font-bold text-ink" title={a.nom}>
                   {a.nom}
                 </h2>
                 <dl className="mt-3 space-y-1.5 text-[13px]">
@@ -190,7 +176,7 @@ function FiltreSelect({ value, onChange, children }: { value: string; onChange: 
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 appearance-none rounded-lg border border-line bg-white pl-3 pr-8 text-[13px] text-ink outline-none focus:border-brand"
+        className="h-9 appearance-none rounded-lg border border-line bg-surface pl-3 pr-8 text-[13px] text-ink outline-none focus:border-brand"
       >
         {children}
       </select>

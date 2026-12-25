@@ -13,10 +13,13 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# NEXT_PUBLIC_* est inliné dans le bundle au moment du build (pas au runtime).
-# Fournir l'URL réelle du backend via --build-arg NEXT_PUBLIC_API_BASE_URL=...
+# Les deux valeurs sont lues au moment du build, pas au démarrage : les passer en --build-arg.
+# Adresse publique de l'API, montrée dans les exemples de code.
 ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:8081
-ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}
+# Adresse du moteur vue depuis ce serveur : elle est écrite dans la redirection /developpeur/moteur.
+ARG BC_API_URL=http://localhost:8081
+ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
+    BC_API_URL=${BC_API_URL}
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN npm run build
@@ -42,6 +45,6 @@ ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1 || exit 1
+  CMD wget -qO- http://127.0.0.1:3000/developpeur >/dev/null 2>&1 || exit 1
 
 CMD ["node", "server.js"]

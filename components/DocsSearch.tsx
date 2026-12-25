@@ -145,10 +145,10 @@ export default function DocsSearch({ entrees }: { entrees: EntreeRecherche[] }) 
           onKeyDown={auClavierInput}
           placeholder="Rechercher dans la documentation…"
           aria-label="Rechercher dans la documentation"
-          className="h-11 w-full border border-line bg-white pl-10 pr-16 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-brand"
+          className="h-11 w-full border border-line bg-surface pl-10 pr-16 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-brand"
         />
         {!requete && (
-          <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 border border-line bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-muted">
+          <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-lg border border-line bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-muted">
             /
           </kbd>
         )}
@@ -167,7 +167,7 @@ export default function DocsSearch({ entrees }: { entrees: EntreeRecherche[] }) 
       </div>
 
       {afficheResultats && (
-        <div className="absolute z-40 mt-1.5 w-full border border-line bg-white shadow-lg">
+        <div className="absolute z-40 mt-1.5 w-full rounded-xl border border-line bg-surface shadow-lg">
           {resultats.length === 0 ? (
             <div className="px-4 py-3 text-[13px] text-muted">
               Aucun résultat pour « <span className="text-ink">{requete}</span> ». Essayez un code d&apos;erreur
@@ -184,7 +184,7 @@ export default function DocsSearch({ entrees }: { entrees: EntreeRecherche[] }) 
                     className={cn(
                       "flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors",
                       i !== 0 && "border-t border-line",
-                      i === surligne ? "bg-tint" : "bg-white hover:bg-subtle"
+                      i === surligne ? "bg-tint" : "bg-surface hover:bg-subtle"
                     )}
                   >
                     <span className="min-w-0 truncate text-[13.5px] text-ink">{r.titre}</span>

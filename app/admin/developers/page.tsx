@@ -1,5 +1,6 @@
 "use client";
 
+import { pourcent } from "@/lib/format";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -29,7 +30,7 @@ function dateFr(iso: string): string {
 
 export default function AdminDevelopersPage() {
   return (
-    <Suspense fallback={<div className="rounded-xl border border-line bg-white p-6"><LoadingBlock lines={5} /></div>}>
+    <Suspense fallback={<div className="rounded-xl border border-line bg-surface p-6"><LoadingBlock lines={5} /></div>}>
       <AdminDevelopers />
     </Suspense>
   );
@@ -141,13 +142,13 @@ function AdminDevelopers() {
   if (err) return <LoadError>Impossible de charger la liste des développeurs.</LoadError>;
   if (!rows || !ov || !bill)
     return (
-      <div className="rounded-xl border border-line bg-white p-6">
+      <div className="rounded-xl border border-line bg-surface p-6">
         <LoadingBlock lines={5} />
       </div>
     );
 
   const actifs = ov.nbDeveloppeurs - ov.nbDeveloppeursBloques;
-  const pct = (n: number) => (ov.nbDeveloppeurs > 0 ? ((n / ov.nbDeveloppeurs) * 100).toFixed(1) : "0");
+  const pct = (n: number) => (ov.nbDeveloppeurs > 0 ? pourcent(n / ov.nbDeveloppeurs) : pourcent(0));
   const totalReq = ov.requetesBusinessCore + ov.requetesKernelCore;
 
   const nbPages = Math.max(1, Math.ceil(filtres.length / PAGE));
@@ -161,8 +162,8 @@ function AdminDevelopers() {
       {/* ── 5 KPI ── */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Kpi label="Total développeurs" icon={<IconUsers className="h-4 w-4" />} value={nf(ov.nbDeveloppeurs)} foot="comptes enregistrés" />
-        <Kpi label="Développeurs actifs" icon={<IconShield className="h-4 w-4" />} accent="ok" value={nf(actifs)} foot={`${pct(actifs)} % du total`} />
-        <Kpi label="Développeurs bloqués" icon={<IconLock className="h-4 w-4" />} accent="danger" value={nf(ov.nbDeveloppeursBloques)} foot={`${pct(ov.nbDeveloppeursBloques)} % du total`} />
+        <Kpi label="Développeurs actifs" icon={<IconShield className="h-4 w-4" />} accent="ok" value={nf(actifs)} foot={`${pct(actifs)} du total`} />
+        <Kpi label="Développeurs bloqués" icon={<IconLock className="h-4 w-4" />} accent="danger" value={nf(ov.nbDeveloppeursBloques)} foot={`${pct(ov.nbDeveloppeursBloques)} du total`} />
         <Kpi label="Requêtes (ce mois)" icon={<IconActivity className="h-4 w-4" />} value={nf(totalReq)} foot="toutes catégories" />
         <Kpi label="CA encaissé (ce mois)" icon={<IconWallet className="h-4 w-4" />} accent="ok" value={nf(bill.encaisseReel)} foot={bill.devise} />
       </div>
@@ -176,7 +177,7 @@ function AdminDevelopers() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Rechercher par email…"
-              className="h-9 w-full rounded-lg border border-line bg-white pl-9 pr-3 text-[13px] text-body outline-none focus:border-brand"
+              className="h-9 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-[13px] text-body outline-none focus:border-brand"
             />
           </div>
           <Select value={forfait} onChange={setForfait} label="Forfait">
@@ -198,7 +199,7 @@ function AdminDevelopers() {
           </Select>
           <button
             onClick={exporterCsv}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-white px-3.5 text-[13px] font-medium text-body hover:bg-subtle"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-[13px] font-medium text-body hover:bg-subtle"
           >
             <IconDownload className="h-4 w-4" /> Exporter
           </button>
@@ -216,7 +217,7 @@ function AdminDevelopers() {
                 <th className="px-4 py-3 text-right font-medium">Clés actives</th>
                 <th className="px-4 py-3 font-medium">Consommation</th>
                 <th className="px-4 py-3 text-right font-medium">Erreurs (mois)</th>
-                <th className="px-4 py-3 text-right font-medium">Action</th>
+                <th className="sticky right-0 bg-surface px-4 py-3 text-right font-medium"><span className="sr-only">Action</span></th>
               </tr>
             </thead>
             <tbody>
@@ -237,7 +238,7 @@ function AdminDevelopers() {
                           {x.email.charAt(0).toUpperCase()}
                         </span>
                         <div className="min-w-0">
-                          <div className="truncate font-medium text-ink" title={x.email}>{x.email}</div>
+                          <Link href={`/admin/developers/${x.id}`} className="block truncate font-medium text-ink hover:text-accent hover:underline" title={x.email}>{x.email}</Link>
                           <div className="truncate font-mono text-[11px] text-muted">{x.id.slice(0, 8)}</div>
                         </div>
                       </div>
@@ -249,9 +250,9 @@ function AdminDevelopers() {
                     <td className="px-4 py-3 text-right tabular-nums text-body">{nf(x.nbClesActives)}</td>
                     <td className="px-4 py-3"><ConsoBar pct={x.pctConso} illimite={x.illimite} /></td>
                     <td className={`px-4 py-3 text-right tabular-nums font-medium ${errPct > 1 ? "text-danger" : "text-ok-strong"}`}>
-                      {errPct.toFixed(1)} %
+                      {pourcent(errPct / 100)}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="sticky right-0 bg-surface px-4 py-3 text-right">
                       <Link
                         href={`/admin/developers/${x.id}`}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-brand-hover"
@@ -305,9 +306,9 @@ function AdminDevelopers() {
         <Panel title="Consommation globale" subtitle="Part du quota utilisée">
           <Gauge pct={conso.moy} />
           <div className="mt-5 space-y-2 text-[12.5px]">
-            <Ligne couleur="#0E9F6E" label="Sous 50 %" n={conso.sous50} />
+            <Ligne couleur="#059669" label="Sous 50 %" n={conso.sous50} />
             <Ligne couleur="#F59E0B" label="Entre 50 % et 90 %" n={conso.entre} />
-            <Ligne couleur="#B42318" label="Au-dessus de 90 %" n={conso.haut} />
+            <Ligne couleur="#DC2626" label="Au-dessus de 90 %" n={conso.haut} />
           </div>
         </Panel>
 
@@ -326,7 +327,7 @@ function Select({ value, onChange, label, children }: { value: string; onChange:
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 appearance-none rounded-lg border border-line bg-white pl-3 pr-8 text-[13px] text-body outline-none focus:border-brand"
+        className="h-9 appearance-none rounded-lg border border-line bg-surface pl-3 pr-8 text-[13px] text-body outline-none focus:border-brand"
       >
         {children}
       </select>

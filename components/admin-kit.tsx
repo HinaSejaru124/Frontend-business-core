@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { pourcent } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { IconChart } from "@/components/icons";
 
@@ -40,7 +41,7 @@ export function Kpi({
     violet: "bg-[#7C3AED] text-white",
   };
   return (
-    <div className="rounded-xl border border-line bg-white p-4 shadow-card">
+    <div className="rounded-xl border border-line bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
         <span className="text-[12.5px] font-medium text-muted">{label}</span>
         <span className={cn("grid h-9 w-9 flex-none place-items-center rounded-lg shadow-sm [&_svg]:h-[18px] [&_svg]:w-[18px] [&_svg]:stroke-[2]", tints[accent])}>{icon}</span>
@@ -68,7 +69,7 @@ export function Panel({
   bodyClassName?: string;
 }) {
   return (
-    <section className={cn("rounded-xl border border-line bg-white shadow-card", className)}>
+    <section className={cn("rounded-xl border border-line bg-surface", className)}>
       {(title || right) && (
         <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
           <div className="min-w-0">
@@ -86,7 +87,7 @@ export function Panel({
 /** Petit sélecteur en lecture seule façon maquette (« 30 derniers jours ⌄ »). */
 export function FakeSelect({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 py-1.5 text-[12.5px] text-muted">
+    <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12.5px] text-muted">
       {children}
       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.6}>
         <path d="M6 9l6 6 6-6" />
@@ -97,7 +98,7 @@ export function FakeSelect({ children }: { children: ReactNode }) {
 
 /* ── liste numérotée à barres (top développeurs / applications) ── */
 export type BarItem = { key: string; label: string; value: number; sub?: string };
-export function BarList({ items, color = "#1B4DF5", unit }: { items: BarItem[]; color?: string; unit?: (n: number) => string }) {
+export function BarList({ items, color = "#2563EB", unit }: { items: BarItem[]; color?: string; unit?: (n: number) => string }) {
   if (items.length === 0) return <EmptyLine>Aucune donnée pour le moment.</EmptyLine>;
   const max = Math.max(1, ...items.map((i) => i.value));
   const fmt = unit ?? compact;
@@ -129,11 +130,11 @@ export function Gauge({ pct }: { pct: number }) {
   const R = 52;
   const C = Math.PI * R; // demi-cercle
   const off = C * (1 - p / 100);
-  const couleur = p >= 90 ? "#B42318" : p >= 50 ? "#F59E0B" : "#0E9F6E";
+  const couleur = p >= 90 ? "#DC2626" : p >= 50 ? "#F59E0B" : "#059669";
   return (
     <div className="relative mx-auto h-[86px] w-[132px]">
       <svg viewBox="0 0 132 74" className="h-full w-full">
-        <path d="M14 66 A52 52 0 0 1 118 66" fill="none" stroke="#EDF1F8" strokeWidth="12" strokeLinecap="round" />
+        <path d="M14 66 A52 52 0 0 1 118 66" fill="none" stroke="rgb(var(--line))" strokeWidth="12" strokeLinecap="round" />
         <path
           d="M14 66 A52 52 0 0 1 118 66"
           fill="none"
@@ -145,7 +146,7 @@ export function Gauge({ pct }: { pct: number }) {
         />
       </svg>
       <div className="absolute inset-x-0 bottom-0 text-center">
-        <div className="text-[22px] font-bold leading-none text-ink tabular-nums">{p.toFixed(0)}%</div>
+        <div className="text-[22px] font-bold leading-none text-ink tabular-nums">{pourcent(p / 100, 0)}</div>
         <div className="text-[11px] text-muted">moyenne</div>
       </div>
     </div>
@@ -185,7 +186,7 @@ export function StackedBar({ parts }: { parts: { label: string; value: number; c
             <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: p.color }} />
             <span className="flex-1 text-[13px] text-body">{p.label}</span>
             <span className="font-mono text-[12.5px] font-semibold text-ink">{nf(p.value)}</span>
-            <span className="w-12 text-right text-[12px] text-muted">{((p.value / total) * 100).toFixed(1)}%</span>
+            <span className="w-12 text-right text-[12px] text-muted">{pourcent(p.value / total)}</span>
           </div>
         ))}
       </div>

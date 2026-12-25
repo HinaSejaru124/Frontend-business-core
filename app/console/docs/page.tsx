@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE } from "@/lib/api";
 import type { ReactNode } from "react";
 import CodeWindow from "@/components/CodeWindow";
 import HttpBadge from "@/components/HttpBadge";
@@ -90,7 +91,7 @@ const INDEX_RECHERCHE: EntreeRecherche[] = [
 function Section({ id, titre, chapo, children }: { id: string; titre: string; chapo?: string; children: ReactNode }) {
   return (
     <section id={id} className="mt-16 scroll-mt-24 first:mt-0">
-      <h2 className="font-display text-2xl font-bold text-ink">{titre}</h2>
+      <h2 className="text-2xl font-bold text-ink">{titre}</h2>
       {chapo && <p className="mt-3 text-[15px] leading-relaxed text-muted">{chapo}</p>}
       {children}
     </section>
@@ -100,7 +101,7 @@ function Section({ id, titre, chapo, children }: { id: string; titre: string; ch
 function SousSection({ id, titre, children }: { id?: string; titre: string; children: ReactNode }) {
   return (
     <div id={id} className={cn("mt-10", id && "scroll-mt-24")}>
-      <h3 className="font-display text-lg font-semibold text-ink">{titre}</h3>
+      <h3 className="text-lg font-semibold text-ink">{titre}</h3>
       {children}
     </div>
   );
@@ -109,7 +110,7 @@ function SousSection({ id, titre, children }: { id?: string; titre: string; chil
 function Note({ ton = "info", titre, children }: { ton?: "info" | "attention" | "danger"; titre?: string; children: ReactNode }) {
   const styles = {
     info: "border-brand bg-tint",
-    attention: "border-[#B7791F] bg-[#B7791F]/5",
+    attention: "border-warn bg-warn/5",
     danger: "border-danger bg-danger/5",
   }[ton];
   const puce = { info: "Bon à savoir", attention: "Attention", danger: "Piège classique" }[ton];
@@ -129,11 +130,11 @@ function Code({ children }: { children: ReactNode }) {
 function Etape({ n, titre, children }: { n: number; titre: string; children: ReactNode }) {
   return (
     <div className="mt-6 flex gap-4">
-      <span className="grid h-7 w-7 flex-none place-items-center rounded-full bg-ink font-mono text-[12px] font-semibold text-white">
+      <span className="grid h-7 w-7 flex-none place-items-center rounded-full bg-night font-mono text-[12px] font-semibold text-white">
         {n}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="font-display text-[15px] font-semibold text-ink">{titre}</div>
+        <div className="text-[15px] font-semibold text-ink">{titre}</div>
         <div className="mt-1.5 text-sm leading-relaxed text-body">{children}</div>
       </div>
     </div>
@@ -170,7 +171,7 @@ function Tableau({ entetes, lignes }: { entetes: string[]; lignes: ReactNode[][]
 }
 
 const AUTH_STYLES: Record<AuthMode, string> = {
-  public: "border-line bg-white text-muted",
+  public: "border-line bg-surface text-muted",
   jwt: "border-brand/30 bg-brand/5 text-brand",
   cle: "border-ink/25 bg-ink/5 text-ink",
   "jwt-ou-cle": "border-line bg-subtle text-body",
@@ -188,9 +189,9 @@ function AuthBadge({ mode }: { mode: AuthMode }) {
 function GroupeEndpoints({ groupe }: { groupe: EndpointGroup }) {
   return (
     <div className="mt-8">
-      <h4 className="font-display text-[15px] font-semibold text-ink">{groupe.group}</h4>
+      <h4 className="text-[15px] font-semibold text-ink">{groupe.group}</h4>
       <p className="mt-1 text-[13px] text-muted">{groupe.intro}</p>
-      <div className="mt-3 border border-line bg-white">
+      <div className="mt-3 rounded-xl border border-line bg-surface">
         {groupe.items.map((ep, i) => (
           <div
             key={ep.method + ep.path}
@@ -329,9 +330,13 @@ export BC_API_KEY="bc_live_9f2c..."     # le secret copié à la création
 curl -X POST "$API/v1/businesses/$APP_ID/operations/vente:execute" \\
   -H "X-BC-Client-Id: $BC_CLIENT_ID" \\
   -H "X-BC-Api-Key: $BC_API_KEY" \\
+  -H "X-BC-On-Behalf-Of: $CAISSIER_ID" \\
   -H "Idempotency-Key: cmd-2026-07-31-000123" \\
   -H "Content-Type: application/json" \\
   -d '{ "parametres": { "offreId": "...", "quantite": 2, "montant": 3000 } }'
+
+# CAISSIER_ID : l'acteurKernelId renvoyé par actors:register ou actors:login.
+# Il n'est exigé que si l'opération a un rôle déclencheur.
 
 # → 200 { "statut": "COMPLETEE", "transactionId": "...", "traceId": "..." }
 # → 202 { "statut": "EN_COURS", "traceId": "...", "suivi": "/v1/businesses/.../traces/..." }
@@ -385,14 +390,13 @@ export default function ConsoleDocsPage() {
 
       <div className="min-w-0 max-w-3xl">
         {/* Recherche — la doc est longue, on doit pouvoir sauter directement à la bonne section. */}
-        <div className="sticky top-16 z-30 -mx-2 mb-10 bg-subtle/95 px-2 py-3 backdrop-blur-sm">
+        <div className="sticky top-16 z-30 -mx-2 mb-10 bg-subtle/95 px-2 py-3">
           <DocsSearch entrees={INDEX_RECHERCHE} />
         </div>
 
         {/* ── Introduction ── */}
         <section id="introduction" className="scroll-mt-24">
-          <div className="font-mono text-[12px] uppercase tracking-wider text-brand">Documentation développeur</div>
-          <h1 className="mt-2 font-display text-4xl font-bold text-ink">Construire avec Business Core</h1>
+          <h1 className="mt-2 text-4xl font-bold text-ink">Construire avec Business Core</h1>
           <p className="mt-4 text-base leading-relaxed text-muted">
             Business Core vous permet de <strong className="text-ink">déclarer votre métier en données</strong> plutôt
             que de le coder : vous décrivez vos offres, vos rôles, vos règles et vos opérations, puis vous appelez une
@@ -401,17 +405,17 @@ export default function ConsoleDocsPage() {
           </p>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <div className="border border-line bg-white p-5">
+            <div className="rounded-xl border border-line bg-surface p-5">
               <div className="font-mono text-[11px] uppercase tracking-wider text-brand">Temps 1 — Conception</div>
-              <div className="mt-2 font-display text-[15px] font-semibold text-ink">Vous, dans cette console</div>
+              <div className="mt-2 text-[15px] font-semibold text-ink">Vous, dans cette console</div>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
                 Vous modélisez votre métier : type métier, version, offres, rôles, règles, opérations. Puis vous créez
                 une application et sa clé API. Tout se fait avec votre session (JWT).
               </p>
             </div>
-            <div className="border border-line bg-white p-5">
+            <div className="rounded-xl border border-line bg-surface p-5">
               <div className="font-mono text-[11px] uppercase tracking-wider text-brand">Temps 2 — Exécution</div>
-              <div className="mt-2 font-display text-[15px] font-semibold text-ink">Votre backend, en production</div>
+              <div className="mt-2 text-[15px] font-semibold text-ink">Votre backend, en production</div>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
                 Votre serveur appelle Business Core avec sa clé API pour exécuter des opérations, authentifier vos
                 utilisateurs finaux et lire ses traces. Périmètre volontairement restreint.
@@ -484,10 +488,10 @@ export default function ConsoleDocsPage() {
           titre="Démarrage rapide"
           chapo="Le chemin complet, de votre compte à votre premier appel en production. Comptez 15 minutes."
         >
-          <div className="mt-6 border border-line bg-white p-6">
+          <div className="mt-6 rounded-xl border border-line bg-surface p-6">
             <Etape n={1} titre="Votre compte et votre entreprise">
-              Créés à l&apos;inscription. Votre entreprise est l&apos;organisation unique qui contiendra toutes vos
-              applications — elle apparaît en haut à gauche de la console.
+              Votre compte est celui de BusinessBook. À la première ouverture de la console, vous choisissez
+              l&apos;entreprise qui contiendra vos applications ; son nom s&apos;affiche en haut du menu.
             </Etape>
             <Etape n={2} titre="Modéliser un type métier">
               Onglet <strong>Types métier</strong>. Vous décrivez votre secteur une fois, vous le réutilisez pour
@@ -516,7 +520,7 @@ export default function ConsoleDocsPage() {
 
           <SousSection titre="Se connecter en ligne de commande">
             <p className="mt-2 text-sm leading-relaxed text-body">
-              Toutes les commandes de cette page supposent <Code>$API</Code> (l&apos;URL du backend) et{" "}
+              Toutes les commandes de cette page supposent <Code>$API</Code> (ici <Code>{API_BASE}</Code>) et{" "}
               <Code>$JWT</Code> (votre jeton de session). Voici comment les obtenir.
             </p>
             <CodeWindow className="mt-5" filename="connexion.sh" lang="bash" copyText={CODE_LOGIN}>
@@ -524,7 +528,7 @@ export default function ConsoleDocsPage() {
             </CodeWindow>
             <Note ton="attention" titre="Durée de vie du jeton">
               Le jeton de session expire au bout d'un moment. Une réponse <Code>401</Code> sur une route qui fonctionnait
-              signifie presque toujours qu&apos;il faut refaire un <Code>POST /v1/auth/login</Code>.
+              signifie presque toujours qu&apos;il faut refaire un <Code>POST /v1/auth/login</Code>. Dans la console, il suffit de se reconnecter.
             </Note>
           </SousSection>
         </Section>
@@ -616,8 +620,8 @@ export default function ConsoleDocsPage() {
               application ne peut avoir qu&apos;<strong>une seule clé active</strong> à la fois.
             </p>
 
-            <div id="cle-workflow" className="mt-6 scroll-mt-24 border border-line bg-white p-6">
-              <div className="font-display text-[15px] font-semibold text-ink">
+            <div id="cle-workflow" className="mt-6 scroll-mt-24 rounded-xl border border-line bg-surface p-6">
+              <div className="text-[15px] font-semibold text-ink">
                 Le parcours complet, depuis un compte vide
               </div>
               <p className="mt-1.5 text-[13px] text-muted">
@@ -677,7 +681,7 @@ export default function ConsoleDocsPage() {
             </CodeWindow>
 
             <div id="cle-retrouver" className="mt-10 scroll-mt-24">
-              <h4 className="font-display text-[15px] font-semibold text-ink">
+              <h4 className="text-[15px] font-semibold text-ink">
                 Retrouver le secret d&apos;une clé existante
               </h4>
               <p className="mt-2 text-sm leading-relaxed text-body">
@@ -788,13 +792,13 @@ export default function ConsoleDocsPage() {
 
           <SousSection titre="Préfixes d'URL : /v1/applications ou /v1/businesses ?">
             <p className="mt-2 text-sm leading-relaxed text-body">
-              Les deux existent, mais <strong>pas partout</strong>. C&apos;est la source de 404 la plus fréquente.
+              Les deux désignent la même chose. Seuls les appels faits avec une clé API ont une adresse unique.
             </p>
             <Tableau
               entetes={["Famille de routes", "Préfixes acceptés"]}
               lignes={[
-                ["L'application, ses clés, son contrat, son profil, sa config", <span key="a"><Code>/v1/applications</Code> ou <Code>/v1/businesses</Code></span>],
-                ["Opérations, traces, transactions, acteurs, règles locales, sync", <span key="b"><Code>/v1/businesses</Code> <strong>uniquement</strong></span>],
+                ["Gérer et consulter : l'application, ses clés, son contrat, ses règles, ses opérations, ses acteurs, ses traces", <span key="a"><Code>/v1/applications</Code> ou <Code>/v1/businesses</Code></span>],
+                ["Appeler avec une clé API : exécuter une opération, inscrire ou connecter un acteur, lire traces et transactions", <span key="b"><Code>/v1/businesses</Code> <strong>uniquement</strong></span>],
               ]}
             />
             <Note ton="info">
@@ -825,6 +829,7 @@ export default function ConsoleDocsPage() {
                 [<Code key="a">200</Code>, <span key="b">Terminée (<Code>COMPLETEE</Code>)</span>, "Vous avez le résultat et l'identifiant de transaction"],
                 [<Code key="c">202</Code>, <span key="d">Acceptée, différée (<Code>EN_COURS</Code>)</span>, "Interrogez l'URL de trace fournie jusqu'au statut final"],
                 [<Code key="e">422</Code>, "Une règle bloquante s'est déclenchée", "Lisez violatedRule et corrigez la demande"],
+                [<Code key="g">403</Code>, "La personne désignée n'a pas le rôle déclencheur", <span key="h">Rattachez-la à ce rôle, et désignez-la dans <Code>X-BC-On-Behalf-Of</Code></span>],
                 [<Code key="f">402</Code>, "Quota mensuel atteint", "Changez de plan pour reprendre les appels"],
               ]}
             />
@@ -895,7 +900,7 @@ export default function ConsoleDocsPage() {
           titre="Référence API"
           chapo="Toutes les routes que vous pouvez appeler, avec le mode d'authentification exigé par chacune."
         >
-          <div className="mt-6 flex flex-wrap items-center gap-3 border border-line bg-subtle px-4 py-3 text-[12.5px] text-muted">
+          <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-subtle px-4 py-3 text-[12.5px] text-muted">
             <span className="font-semibold text-ink">Légende :</span>
             <span className="flex items-center gap-1.5">
               <AuthBadge mode="public" /> aucun en-tête
@@ -969,12 +974,12 @@ export default function ConsoleDocsPage() {
                 ],
                 [
                   <Code key="e">403</Code>,
-                  "Route réservée à la clé API appelée avec un JWT, acteur non rattaché, ou clé non scopée à une application",
-                  "Utilisez la clé API pour actors:login / actors:register ; vérifiez le rattachement de l'acteur",
+                  "Rôle déclencheur manquant (ROLE_DECLENCHEUR_REQUIS), route réservée à la clé API appelée avec un JWT, ou acteur non rattaché",
+                  "Désignez la personne dans X-BC-On-Behalf-Of et vérifiez son rattachement ; utilisez la clé API pour actors:login / actors:register",
                 ],
                 [
                   <Code key="f">404</Code>,
-                  "Ressource inexistante — ou, très souvent, mauvais préfixe d'URL",
+                  "Ressource inexistante, ou adresse mal écrite",
                   <span key="g">
                     Vérifiez l&apos;identifiant, puis essayez <Code>/v1/businesses</Code> au lieu de{" "}
                     <Code>/v1/applications</Code>
@@ -1040,12 +1045,12 @@ export default function ConsoleDocsPage() {
                   ),
                 },
                 {
-                  q: "J'obtiens 404 sur /v1/applications/{id}/operations",
+                  q: "J'obtiens 403 « Rôle requis pour déclencher l'opération »",
                   r: (
                     <>
-                      Cette route n&apos;existe que sous <Code>/v1/businesses/&#123;id&#125;/operations</Code>.
-                      L&apos;alias <Code>/v1/applications</Code> ne couvre que l&apos;application elle-même, ses clés,
-                      son contrat, son profil et sa configuration.
+                      L&apos;opération a un rôle déclencheur : envoyez dans <Code>X-BC-On-Behalf-Of</Code> l&apos;
+                      <Code>acteurKernelId</Code> d&apos;une personne qui a ce rôle dans votre application. Si votre
+                      application contrôle elle-même qui agit, déclarez l&apos;opération sans rôle déclencheur.
                     </>
                   ),
                 },
@@ -1101,7 +1106,7 @@ export default function ConsoleDocsPage() {
                   ),
                 },
               ].map((item) => (
-                <div key={item.q} className="border border-line bg-white p-4">
+                <div key={item.q} className="rounded-lg border border-line bg-surface p-4">
                   <div className="text-[14px] font-semibold text-ink">{item.q}</div>
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-body">{item.r}</p>
                 </div>

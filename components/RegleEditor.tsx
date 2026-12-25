@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Field from "@/components/Field";
 import { Button } from "@/components/Button";
-import { Banner, LoadingBlock } from "@/components/Feedback";
+import { Banner, ChargementEnErreur, LoadingBlock } from "@/components/Feedback";
 import {
   ApiError,
   formatCondition,
@@ -105,8 +105,9 @@ export default function RegleEditor({ regles, onCreate, onUpdate, onDelete, onCh
   }
 
   return (
-    <div className="mt-3 border border-line bg-white p-5">
+    <div className="mt-3 rounded-xl border border-line bg-surface p-5">
       {regles.state === "loading" && <LoadingBlock lines={2} />}
+      {regles.state === "error" && <ChargementEnErreur />}
       {regles.state === "ok" && regles.data.length === 0 && (
         <p className="mb-5 text-sm text-muted">{emptyLabel ?? "Aucune règle."}</p>
       )}
@@ -131,7 +132,7 @@ export default function RegleEditor({ regles, onCreate, onUpdate, onDelete, onCh
           <span className="mb-1.5 block text-sm font-medium text-ink">Déclencheur</span>
           <select value={form.declencheur}
             onChange={(e) => setForm((f) => ({ ...f, declencheur: e.target.value as Declencheur }))}
-            className="h-11 w-full border border-line bg-white px-3 text-sm outline-none focus:border-brand">
+            className="h-11 w-full border border-line bg-surface px-3 text-sm outline-none focus:border-brand">
             {CATALOGUE_DECLENCHEURS.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
         </label>
@@ -139,7 +140,7 @@ export default function RegleEditor({ regles, onCreate, onUpdate, onDelete, onCh
           <span className="mb-1.5 block text-sm font-medium text-ink">Condition</span>
           <select value={form.typeCondition}
             onChange={(e) => setForm((f) => ({ ...f, typeCondition: e.target.value as TypeCondition }))}
-            className="h-11 w-full border border-line bg-white px-3 text-sm outline-none focus:border-brand">
+            className="h-11 w-full border border-line bg-surface px-3 text-sm outline-none focus:border-brand">
             {CATALOGUE_CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
@@ -155,7 +156,7 @@ export default function RegleEditor({ regles, onCreate, onUpdate, onDelete, onCh
           <span className="mb-1.5 block text-sm font-medium text-ink">Effet</span>
           <select value={form.effet}
             onChange={(e) => setForm((f) => ({ ...f, effet: e.target.value as Effet }))}
-            className="h-11 w-full border border-line bg-white px-3 text-sm outline-none focus:border-brand">
+            className="h-11 w-full border border-line bg-surface px-3 text-sm outline-none focus:border-brand">
             {CATALOGUE_EFFETS.map((eff) => <option key={eff} value={eff}>{eff}</option>)}
           </select>
           {AVERTISSEMENTS_EFFET[form.effet] && (

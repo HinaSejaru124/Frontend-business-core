@@ -8,30 +8,15 @@ import {
   publishBusinessType,
   archiveBusinessType,
   ApiError,
+  type Charge,
   type BusinessType,
 } from "@/lib/api";
 import { Button, ButtonLink } from "@/components/Button";
 import Field from "@/components/Field";
 import { Banner, EmptyState, LoadingBlock } from "@/components/Feedback";
 import { IconPlus, IconArrowRight } from "@/components/icons";
+import EtatBadge from "@/components/EtatBadge";
 import { cn } from "@/lib/cn";
-
-type Charge<T> = { state: "loading" | "error" | "ok"; data: T };
-
-function StatutBadge({ statut }: { statut: string }) {
-  const style =
-    statut === "PUBLIE"
-      ? "border-ok/60 bg-ok-tint text-ok-strong"
-      : statut === "ARCHIVE"
-        ? "border-line bg-subtle text-muted"
-        : "border-brand/40 bg-brand/5 text-brand";
-  return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold", style)}>
-      {statut === "PUBLIE" && <span className="h-1.5 w-1.5 rounded-full bg-ok" />}
-      {statut}
-    </span>
-  );
-}
 
 export default function BusinessTypesPage() {
   const [types, setTypes] = useState<Charge<BusinessType[]>>({ state: "loading", data: [] });
@@ -77,8 +62,7 @@ export default function BusinessTypesPage() {
     <div className="animate-fade-up">
       <div className="flex flex-col justify-between gap-4 border-b border-line pb-6 sm:flex-row sm:items-end">
         <div>
-          <div className="text-[12px] font-semibold uppercase tracking-wider text-brand">Modélisation</div>
-          <h1 className="mt-2 font-display text-3xl font-bold text-ink">Types métier</h1>
+          <h1 className="text-2xl font-bold text-ink">Types métier</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             Le modèle générique que vous déclarez pour votre métier (ex. « Pharmacie », « Boutique ») —
             une entreprise s&apos;instancie ensuite à partir d&apos;un type <strong>publié</strong>.
@@ -116,18 +100,18 @@ export default function BusinessTypesPage() {
           />
         )}
         {types.state === "ok" && types.data.length > 0 && (
-          <div className="divide-y divide-line border border-line bg-white">
+          <div className="divide-y divide-line rounded-xl border border-line bg-surface overflow-hidden">
             {types.data.map((t) => (
               <div key={t.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2.5">
-                    <Link href={`/console/business-types/${t.id}`} className="font-display text-[15px] font-semibold text-ink hover:text-brand">
+                    <Link href={`/console/business-types/${t.id}`} className="text-[15px] font-semibold text-ink hover:text-brand">
                       {t.nom}
                     </Link>
                     <code className="font-mono text-[12px] text-muted">{t.code}</code>
                   </div>
                 </div>
-                <StatutBadge statut={t.statut} />
+                <EtatBadge code={t.statut} />
                 <div className="flex flex-none items-center gap-2">
                   {t.statut === "BROUILLON" && (
                     <Button size="sm" variant="secondary" onClick={() => onPublier(t)} disabled={action === t.id}>
@@ -186,7 +170,7 @@ function NouveauTypeForm({ onSuccess }: { onSuccess: () => void }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 border border-line bg-white p-5">
+    <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-line bg-surface p-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           label="Code (unique, majuscules)"

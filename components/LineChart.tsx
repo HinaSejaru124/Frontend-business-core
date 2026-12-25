@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { jourCourt } from "@/lib/format";
 
 export type ChartPoint = { jour: string; total: number };
 
@@ -38,8 +39,8 @@ export default function LineChart({ points, height = 220 }: { points: ChartPoint
     return g.reverse();
   }, [plafond, pas]);
 
-  if (points.length === 0) {
-    return <div className="grid h-[220px] place-items-center text-sm text-muted">Aucune donnée.</div>;
+  if (points.every((p) => p.total === 0)) {
+    return <div className="grid h-[220px] place-items-center text-sm text-muted">Aucune requête sur cette période.</div>;
   }
 
   const width = 100;
@@ -87,11 +88,11 @@ export default function LineChart({ points, height = 220 }: { points: ChartPoint
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0E9F6E" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#0E9F6E" stopOpacity="0" />
+              <stop offset="0%" stopColor="#059669" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#059669" stopOpacity="0" />
             </linearGradient>
             <filter id={`${gradientId}-glow`} x="-20%" y="-50%" width="140%" height="220%">
-              <feDropShadow dx="0" dy="0.6" stdDeviation="0.9" floodColor="#0E9F6E" floodOpacity="0.35" />
+              <feDropShadow dx="0" dy="0.6" stdDeviation="0.9" floodColor="#059669" floodOpacity="0.35" />
             </filter>
           </defs>
 
@@ -105,7 +106,7 @@ export default function LineChart({ points, height = 220 }: { points: ChartPoint
                 y1={y}
                 x2={100}
                 y2={y}
-                stroke="#E2E7F0"
+                stroke="rgb(var(--line))"
                 strokeWidth={0.3}
                 strokeDasharray="1.2 1.6"
                 vectorEffect="non-scaling-stroke"
@@ -117,7 +118,7 @@ export default function LineChart({ points, height = 220 }: { points: ChartPoint
           <path
             d={linePath}
             fill="none"
-            stroke="#0E9F6E"
+            stroke="#059669"
             strokeWidth={1.15}
             vectorEffect="non-scaling-stroke"
             strokeLinecap="round"
@@ -140,17 +141,17 @@ export default function LineChart({ points, height = 220 }: { points: ChartPoint
         {/* Curseur : un vrai rond HTML fixe (positionné en %), jamais déformé par le viewBox SVG */}
         {active && (
           <div
-            className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-ok shadow-[0_0_0_1px_rgba(14,159,110,0.4)]"
+            className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ok"
             style={{ left: `${active.x}%`, top: `${active.y}%` }}
           />
         )}
         {active && (
           <div
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded border border-line bg-white px-2.5 py-1.5 text-xs shadow-pop"
+            className="pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded border border-line bg-surface px-2.5 py-1.5 text-xs shadow-pop"
             style={{ left: `${active.x}%`, top: `${Math.max(0, active.y - 6)}%` }}
           >
             <div className="font-semibold text-ink">{active.p.total.toLocaleString("fr-FR")} requêtes</div>
-            <div className="text-muted">{active.p.jour}</div>
+            <div className="text-muted">{jourCourt(active.p.jour)}</div>
           </div>
         )}
       </div>

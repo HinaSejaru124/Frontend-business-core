@@ -1,3 +1,4 @@
+import { pourcent } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 /** Badges et jauges partagés par les pages de la console d'administration. */
@@ -42,7 +43,7 @@ export function ConsoBar({ pct, illimite }: { pct: number; illimite: boolean }) 
           style={{ width: `${Math.min(100, pct)}%` }}
         />
       </div>
-      <span className="w-10 text-right font-mono text-xs text-muted">{pct.toFixed(0)}%</span>
+      <span className="w-10 text-right font-mono text-xs text-muted">{pourcent(pct / 100, 0)}</span>
     </div>
   );
 }

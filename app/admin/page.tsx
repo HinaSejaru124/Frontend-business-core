@@ -1,5 +1,6 @@
 "use client";
 
+import { pourcent } from "@/lib/format";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -146,7 +147,7 @@ export default function AdminDashboard() {
   const alertes = useMemo(() => {
     const a: { ton: "danger" | "warn" | "info"; titre: string; detail: string }[] = [];
     if (ov) {
-      if (errorRate > 1) a.push({ ton: "danger", titre: "Taux d'erreur élevé", detail: `${errorRate.toFixed(2)} % ce mois · seuil 1 %` });
+      if (errorRate > 1) a.push({ ton: "danger", titre: "Taux d'erreur élevé", detail: `${pourcent(errorRate / 100, 2)} ce mois · seuil 1 %` });
       if (ov.nbDeveloppeursBloques > 0) a.push({ ton: "warn", titre: "Développeurs bloqués", detail: `${ov.nbDeveloppeursBloques} compte(s) suspendu(s)` });
     }
     if (bill && bill.encaisseReel < bill.caTheoriqueMensuelTotal)
@@ -156,7 +157,7 @@ export default function AdminDashboard() {
 
   if (d.s === "loading")
     return (
-      <div className="rounded-xl border border-line bg-white p-6">
+      <div className="rounded-xl border border-line bg-surface p-6">
         <LoadingBlock lines={5} />
       </div>
     );
@@ -169,7 +170,7 @@ export default function AdminDashboard() {
       {/* En-tête : titre + accès au guide de lecture du tableau de bord. */}
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-bold text-ink">Vue d&apos;ensemble de la plateforme</h1>
+          <h1 className="text-xl font-bold text-ink">Vue d&apos;ensemble de la plateforme</h1>
           <p className="mt-0.5 text-[13px] text-muted">
             Consommation, facturation et santé du service, tous développeurs confondus.
           </p>
@@ -185,7 +186,7 @@ export default function AdminDashboard() {
         <Kpi label="Requêtes facturables" icon={<IconActivity />} value={nf(totalReq)} foot="consommation des applications" />
         <Kpi label="CA théorique (mois)" icon={<IconTrendUp />} value={nf(bill.caTheoriqueMensuelTotal)} foot={bill.devise} />
         <Kpi label="Encaissé réel (mois)" icon={<IconWallet />} accent="ok" value={nf(bill.encaisseReel)} foot={bill.devise} />
-        <Kpi label="Taux d'erreur" icon={<IconShield />} accent={errorRate > 1 ? "danger" : "ok"} value={`${errorRate.toFixed(2)} %`} foot={`${nf(ov.nbErreursMois)} erreur(s)`} />
+        <Kpi label="Taux d'erreur" icon={<IconShield />} accent={errorRate > 1 ? "danger" : "ok"} value={pourcent(errorRate / 100, 2)} foot={`${nf(ov.nbErreursMois)} erreur(s)`} />
       </div>
 
       {/* ── Courbe · Forfaits · Top devs ── */}
@@ -244,7 +245,7 @@ export default function AdminDashboard() {
       {/* ── Top applications · Croissance · Activité ── */}
       <div className="grid gap-5 lg:grid-cols-3">
         <Panel title="Top applications par requêtes" subtitle="Sur la période sélectionnée">
-          {topApps === null ? <LoadingBlock lines={3} /> : <BarList items={topAppsItems} color="#0E9F6E" />}
+          {topApps === null ? <LoadingBlock lines={3} /> : <BarList items={topAppsItems} color="#059669" />}
         </Panel>
 
         <Panel title="Croissance" subtitle="Ce mois-ci">
@@ -299,7 +300,7 @@ export default function AdminDashboard() {
                   a.ton === "danger"
                     ? "border-danger/30 bg-danger/5 text-danger"
                     : a.ton === "warn"
-                      ? "border-[#F59E0B]/30 bg-[#FFF7E8] text-[#B45309]"
+                      ? "border-warn/40 bg-warn-tint text-warn"
                       : "border-brand/25 bg-tint text-brand";
                 return (
                   <div key={a.titre} className={`rounded-lg border-l-2 px-3.5 py-2.5 ${st}`}>
@@ -315,8 +316,8 @@ export default function AdminDashboard() {
         <Panel title="Répartition des requêtes par catégorie" className="lg:col-span-2">
           <StackedBar
             parts={[
-              { label: "API Business Core (facturable)", value: ov.requetesBusinessCore, color: "#1B4DF5" },
-              { label: "Kernel Core (non facturable)", value: ov.requetesKernelCore, color: "#0E9F6E" },
+              { label: "API Business Core (facturable)", value: ov.requetesBusinessCore, color: "#2563EB" },
+              { label: "Kernel Core (non facturable)", value: ov.requetesKernelCore, color: "#059669" },
             ]}
           />
           <div className="mt-4 flex justify-end border-t border-line pt-3 text-[12.5px] text-muted">

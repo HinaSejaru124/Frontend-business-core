@@ -22,10 +22,15 @@ export function Banner({
   className?: string;
 }) {
   return (
-    <p className={cn("border-l-2 px-3 py-2 text-sm", BANNER_STYLES[variant], className)}>
+    <p role={variant === "error" ? "alert" : undefined} className={cn("rounded-lg border-l-2 px-3 py-2 text-sm", BANNER_STYLES[variant], className)}>
       {children}
     </p>
   );
+}
+
+/** À la place d'une liste qui n'a pas pu être lue : ne jamais laisser croire qu'elle est vide. */
+export function ChargementEnErreur() {
+  return <Banner variant="error" className="mb-5">Cette liste n&apos;a pas pu être chargée. Rechargez la page pour réessayer.</Banner>;
 }
 
 export function EmptyState({
@@ -40,7 +45,7 @@ export function EmptyState({
   actionLabel?: string;
 }) {
   return (
-    <div className="border border-dashed border-line bg-white p-6 text-sm">
+    <div className="rounded-xl border border-dashed border-line bg-surface p-6 text-sm">
       <div className="font-medium text-ink">{title}</div>
       <p className="mt-1 text-muted">{description}</p>
       {actionHref && actionLabel && (
@@ -71,26 +76,26 @@ export type OnboardingStep = {
   href?: string;
 };
 
-export function OnboardingSteps({ steps, title = "Parcours de démarrage" }: { steps: OnboardingStep[]; title?: string }) {
+export function OnboardingSteps({ steps, title = "Pour démarrer", className }: { steps: OnboardingStep[]; title?: string; className?: string }) {
   const remaining = steps.filter((s) => !s.done).length;
   if (remaining === 0) return null;
 
   return (
-    <div className="border border-line bg-white p-5">
-      <h3 className="font-display text-[15px] font-semibold text-ink">{title}</h3>
-      <ul className="mt-4 space-y-3">
+    <div className={cn("rounded-xl border border-line bg-surface p-5", className)}>
+      <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {steps.map((step) => (
           <li key={step.label} className="flex items-start gap-3 text-sm">
             <span
               className={cn(
-                "mt-0.5 grid h-5 w-5 flex-none place-items-center border text-[11px]",
+                "mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-full border text-[11px]",
                 step.done ? "border-ok bg-ok/10 text-ok" : "border-line bg-subtle text-muted"
               )}
             >
               {step.done ? <IconCheck className="h-3 w-3" /> : "·"}
             </span>
             <div className="min-w-0 flex-1">
-              <span className={step.done ? "text-muted line-through" : "text-ink"}>{step.label}</span>
+              <span className={step.done ? "text-muted" : "text-ink"}>{step.label}</span>
               {!step.done && step.href && (
                 <Link
                   href={step.href}

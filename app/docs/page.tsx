@@ -1,30 +1,22 @@
+import type { Metadata } from "next";
 import Container from "@/components/Container";
 import CodeWindow from "@/components/CodeWindow";
 import HttpBadge from "@/components/HttpBadge";
 import DocsNav, { type DocsNavItem } from "@/components/DocsNav";
 import { ButtonLink } from "@/components/Button";
+import { API_BASE } from "@/lib/api";
 import { ENDPOINTS_CONSOLE, ENDPOINTS_RUNTIME, AUTH_LABEL } from "@/lib/endpoints";
 import { cn } from "@/lib/cn";
+
+export const metadata: Metadata = { title: "Documentation" };
 
 /**
  * Documentation PUBLIQUE (visiteur non connecté) — aperçu fidèle, pas un doublon.
  *
- * Elle doit rester cohérente avec la documentation développeur complète (`/console/docs`) : mêmes
- * chemins, mêmes en-têtes, même modèle d'authentification. Elle était désynchronisée (l'inscription
- * y envoyait encore un `planCode`, champ retiré de l'API depuis que tout compte démarre en gratuit,
- * et l'exemple d'appel par clé API portait sur une route réservée au JWT).
+ * Mêmes chemins et mêmes en-têtes que `/console/docs`, qui est la version complète.
  */
-const CODE_INSCRIPTION = `# 1. Créer votre compte développeur (public) — toujours sur le plan gratuit
-curl -X POST $API/v1/registration \\
-  -H "Content-Type: application/json" \\
-  -d '{ "firstName": "Miguel", "lastName": "Techlan",
-        "email": "dev@exemple.com", "password": "••••••",
-        "entreprise": "Techfast Technologies" }'
-
-# → { "plan": "FREE", "message": "Compte créé. Vérifiez votre email…" }`;
-
-const CODE_LOGIN = `# 2. Vérifiez votre e-mail (lien envoyé par le Kernel), puis connectez-vous
-curl -X POST $API/v1/auth/login \\
+const CODE_LOGIN = `# Le même compte que sur BusinessBook
+curl -X POST "$API/v1/auth/login" \\
   -H "Content-Type: application/json" \\
   -d '{ "principal": "dev@exemple.com", "password": "••••••" }'
 
@@ -37,6 +29,7 @@ const CODE_CLE = `# Appel machine-à-machine : surface d'exécution uniquement
 curl -X POST "$API/v1/businesses/<applicationId>/operations/vente:execute" \\
   -H "X-BC-Client-Id: <developerId>" \\
   -H "X-BC-Api-Key: <apiKey>" \\
+  -H "X-BC-On-Behalf-Of: <acteurKernelId, si l'opération exige un rôle>" \\
   -H "Content-Type: application/json" \\
   -d '{ "parametres": { "quantite": 2 } }'`;
 
@@ -70,7 +63,7 @@ export default function DocsPage() {
       {/* Contenu */}
       <div className="min-w-0 max-w-3xl">
         <section id="demarrage" className="scroll-mt-24">
-          <h1 className="font-display text-3xl font-bold text-ink">Documentation</h1>
+          <h1 className="text-3xl font-bold text-ink">Documentation</h1>
           <p className="mt-4 text-lg text-muted">
             Business Core expose un modèle métier piloté par les données. Déclarez vos types, offres et
             règles, puis exécutez vos opérations — le tout au-dessus du Kernel.
@@ -78,25 +71,23 @@ export default function DocsPage() {
 
           <div className="mt-6 border-l-2 border-brand bg-tint px-4 py-3 text-sm leading-relaxed text-body">
             Cette page est un aperçu. Le <strong className="text-ink">guide complet</strong> — parcours pas
-            à pas, référence détaillée et dépannage — est disponible dans votre console une fois connecté.
+            à pas, référence détaillée et dépannage — se trouve dans votre console.
           </div>
 
-          <h2 className="mt-12 font-display text-xl font-semibold text-ink">Démarrage rapide</h2>
+          <h2 className="mt-12 text-xl font-semibold text-ink">Démarrage rapide</h2>
           <p className="mt-3 text-sm leading-relaxed text-body">
-            Créez votre compte, connectez-vous, modélisez un type métier, créez une application, puis
-            générez sa clé API. La base d&apos;URL est configurable via{" "}
-            <code className="bg-subtle px-1 font-mono text-[13px] text-ink">NEXT_PUBLIC_API_BASE_URL</code>.
+            Ouvrez votre console avec votre compte BusinessBook, décrivez un type métier, créez une
+            application, puis sa clé d&apos;API. Tout peut aussi se faire en ligne de commande. Dans les
+            exemples, <code className="bg-subtle px-1 font-mono text-[13px] text-ink">$API</code> vaut{" "}
+            <code className="break-all bg-subtle px-1 font-mono text-[13px] text-ink">{API_BASE}</code>.
           </p>
-          <CodeWindow className="mt-5" filename="inscription.sh" lang="bash" copyText={CODE_INSCRIPTION}>
-            {CODE_INSCRIPTION}
-          </CodeWindow>
           <CodeWindow className="mt-4" filename="login.sh" lang="bash" copyText={CODE_LOGIN}>
             {CODE_LOGIN}
           </CodeWindow>
         </section>
 
         <section id="authentification" className="mt-14 scroll-mt-24">
-          <h2 className="font-display text-xl font-semibold text-ink">Authentification</h2>
+          <h2 className="text-xl font-semibold text-ink">Authentification</h2>
           <p className="mt-3 text-sm leading-relaxed text-body">
             Deux voies, deux périmètres strictement séparés :
           </p>
@@ -126,7 +117,7 @@ export default function DocsPage() {
         </section>
 
         <section id="reference" className="mt-14 scroll-mt-24">
-          <h2 className="font-display text-xl font-semibold text-ink">Référence API</h2>
+          <h2 className="text-xl font-semibold text-ink">Référence API</h2>
           <p className="mt-3 text-sm leading-relaxed text-body">
             Les endpoints exposés par le backend, avec le mode d&apos;authentification exigé par chacun.
           </p>
@@ -136,7 +127,7 @@ export default function DocsPage() {
             { titre: "Exécution — depuis votre backend (clé API)", groupes: ENDPOINTS_RUNTIME },
           ].map((bloc) => (
             <div key={bloc.titre} className="mt-8">
-              <h3 className="font-display text-base font-semibold text-ink">{bloc.titre}</h3>
+              <h3 className="text-base font-semibold text-ink">{bloc.titre}</h3>
               <div className="mt-4 space-y-8">
                 {bloc.groupes.map((group) => (
                   <div key={group.group}>
@@ -171,7 +162,7 @@ export default function DocsPage() {
         </section>
 
         <section id="erreurs" className="mt-14 scroll-mt-24">
-          <h2 className="font-display text-xl font-semibold text-ink">Format d&apos;erreur</h2>
+          <h2 className="text-xl font-semibold text-ink">Format d&apos;erreur</h2>
           <p className="mt-3 text-sm leading-relaxed text-body">
             Les erreurs suivent la norme <strong>RFC 7807</strong>{" "}
             (<code className="bg-subtle px-1 font-mono text-[13px] text-ink">application/problem+json</code>), enrichies
@@ -182,14 +173,14 @@ export default function DocsPage() {
             {CODE_ERROR}
           </CodeWindow>
 
-          <div className="mt-10 border border-line bg-white p-6">
-            <h3 className="font-display text-base font-semibold text-ink">Aller plus loin</h3>
+          <div className="mt-10 rounded-xl border border-line bg-surface p-6">
+            <h3 className="text-base font-semibold text-ink">Aller plus loin</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">
               Guide pas à pas, gestion des clés, intégration de votre backend et dépannage complet :
               tout est dans la documentation de votre console.
             </p>
-            <ButtonLink href="/login?tab=register" className="mt-5">
-              Créer un compte gratuit
+            <ButtonLink href="/console" className="mt-5">
+              Ouvrir ma console
             </ButtonLink>
           </div>
         </section>

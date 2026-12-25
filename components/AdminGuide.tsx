@@ -99,17 +99,17 @@ export default function AdminGuide() {
 
   const panneau = (
     <div
-      className="fixed inset-0 z-[200] grid place-items-center bg-ink/60 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[200] grid place-items-center bg-night/50 p-4"
       onClick={() => setOuvert(false)}
     >
       <div
-        className="max-h-[calc(100vh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-glow md:p-8"
+        className="max-h-[calc(100vh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-surface p-6 md:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-brand">Aide</div>
-            <h2 className="mt-1.5 font-display text-2xl font-bold text-ink">
+            <h2 className="mt-1.5 text-2xl font-bold text-ink">
               Comment lire ce tableau de bord
             </h2>
             <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
@@ -128,7 +128,7 @@ export default function AdminGuide() {
         <div className="mt-6 space-y-8">
           {SECTIONS.map((s) => (
             <section key={s.titre}>
-              <h3 className="font-display text-[15px] font-bold text-ink">{s.titre}</h3>
+              <h3 className="text-[15px] font-bold text-ink">{s.titre}</h3>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-body">{s.intro}</p>
               <dl className="mt-3 space-y-2">
                 {s.points.map((p) => (
@@ -156,7 +156,7 @@ export default function AdminGuide() {
         title="Comment lire ce tableau de bord"
         aria-label="Aide : comment lire ce tableau de bord"
         className={cn(
-          "grid h-9 w-9 flex-none place-items-center rounded-full border border-line bg-white text-muted",
+          "grid h-9 w-9 flex-none place-items-center rounded-full border border-line bg-surface text-muted",
           "transition-colors hover:border-brand hover:text-brand"
         )}
       >

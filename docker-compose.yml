@@ -1,9 +1,7 @@
-# Lance uniquement le frontend développeur en conteneur.
-# Le backend Business Core (backend-business-core/Dockerfile) est géré séparément.
+# Lance la console seule. Elle s'ouvre par le site BusinessBook, qui lui transmet /developpeur
+# (variable CONSOLE_URL de business-book/frontend) et tient la connexion.
 #
-# Usage :
 #   docker compose up --build
-#   → http://localhost:3000 (appelle le backend via NEXT_PUBLIC_API_BASE_URL)
 
 services:
   frontend:
@@ -11,9 +9,12 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
+        BC_API_URL: ${BC_API_URL:-http://host.docker.internal:8081}
         NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8081}
     ports:
-      - "3000:3000"
+      - "3001:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       NODE_ENV: production
     restart: unless-stopped

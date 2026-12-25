@@ -54,7 +54,7 @@ function dateFr(iso: string | null): string {
 
 function statutBadge(s: string) {
   if (s === "CONFIRME") return "border-ok/40 bg-ok-tint text-ok-strong";
-  if (s === "EN_ATTENTE") return "border-[#F59E0B]/40 bg-[#FFF7E8] text-[#B45309]";
+  if (s === "EN_ATTENTE") return "border-warn/40 bg-warn-tint text-warn";
   return "border-danger/30 bg-danger/5 text-danger";
 }
 function statutLabel(s: string) {
@@ -168,7 +168,7 @@ export default function AdminAccounting() {
   if (err) return <LoadError>Impossible de charger les données de facturation.</LoadError>;
   if (!bill || !devs || !tx)
     return (
-      <div className="rounded-xl border border-line bg-white p-6">
+      <div className="rounded-xl border border-line bg-surface p-6">
         <LoadingBlock lines={5} />
       </div>
     );
@@ -186,7 +186,7 @@ export default function AdminAccounting() {
           Comptabilité · <span className="capitalize text-muted">{new Date().toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</span>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <button onClick={charger} disabled={busy} className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-white px-3.5 text-[13px] font-medium text-body hover:bg-subtle disabled:opacity-50">
+          <button onClick={charger} disabled={busy} className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-[13px] font-medium text-body hover:bg-subtle disabled:opacity-50">
             <IconRefresh className={busy ? "h-4 w-4 animate-spin" : "h-4 w-4"} /> Actualiser
           </button>
           <button onClick={exporterRevenus} className="inline-flex h-9 items-center gap-2 rounded-lg bg-ok-strong px-3.5 text-[13px] font-semibold text-white hover:opacity-90">
@@ -265,7 +265,7 @@ export default function AdminAccounting() {
         </Panel>
 
         <Panel className="lg:col-span-3" title="Top développeurs par revenus" subtitle="CA théorique / mois">
-          <BarList items={topRevenus} color="#0E9F6E" unit={(n) => nf(n)} />
+          <BarList items={topRevenus} color="#059669" unit={(n) => nf(n)} />
         </Panel>
       </div>
 
@@ -279,7 +279,7 @@ export default function AdminAccounting() {
               value={rechercheTx}
               onChange={(e) => setRechercheTx(e.target.value)}
               placeholder="Rechercher un développeur ou une référence…"
-              className="h-9 w-full rounded-lg border border-line bg-white pl-9 pr-3 text-[13px] text-body outline-none focus:border-brand"
+              className="h-9 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-[13px] text-body outline-none focus:border-brand"
             />
           </div>
           <div className="flex gap-1">
@@ -389,7 +389,7 @@ export default function AdminAccounting() {
 
 function ActionCard({ icon, titre, sous, onClick }: { icon: React.ReactNode; titre: string; sous: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3 text-left hover:border-ok/40 hover:bg-ok-tint/40">
+    <button onClick={onClick} className="flex items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-left hover:border-ok/40 hover:bg-ok-tint/40">
       <span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-ok-strong text-white [&_svg]:stroke-2">{icon}</span>
       <span className="min-w-0">
         <span className="block truncate text-[13px] font-semibold text-ink">{titre}</span>

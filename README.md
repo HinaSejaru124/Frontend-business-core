@@ -1,62 +1,39 @@
-# Business Core — Frontend développeur
+# Espace développeur de Business Book
 
-Plateforme pour les développeurs qui consomment l'API **Business Core** (accueil, documentation,
-connexion, clé d'API, audit). **Next.js (App Router) + TypeScript + Tailwind CSS.**
+Le site où un développeur déclare son métier, crée ses applications, obtient ses clés API et suit sa consommation, et où l'administration suit les développeurs, les forfaits et le trafic. Il parle au moteur, [Business Core](../backend).
 
-Design : thème clair, **bleu uniquement** (`#1B4DF5`) + neutres, **angles nets** (aucun `border-radius`),
-polices Space Grotesk / IBM Plex Sans / JetBrains Mono.
+Il n'a pas d'adresse à lui : Business Book le sert sous **`/developpeur`**, avec la même connexion, la même apparence et le même thème clair ou sombre. Voir [docs/01-dans-business-book.md](docs/01-dans-business-book.md).
 
-## Démarrage
+## Lancer
+
+Next.js 15, React 19, TypeScript, Tailwind CSS.
 
 ```bash
-# 1. Installer les dépendances (nécessite une connexion internet, une seule fois)
-npm install
-
-# 2. Configurer l'URL du backend
+npm ci
 cp .env.local.example .env.local
-# éditer .env.local si besoin (défaut : http://localhost:8080)
-
-# 3. Lancer en développement
-npm run dev
-# → http://localhost:3000
+npm run dev -- -p 3001 -H 127.0.0.1
 ```
 
-> **Backend requis pour l'auth :** la connexion (`/login`), la console, la clé d'API et l'audit appellent
-> le backend Business Core (`NEXT_PUBLIC_API_BASE_URL`). Les pages Accueil, Documentation et Tarifs
-> fonctionnent sans backend.
+Puis ouvrir `/developpeur` **sur le site Business Book** (http://localhost:3000/developpeur). Ouvert directement sur le port 3001, l'accueil et la documentation s'affichent, mais la connexion appartient au site.
 
-## Structure
+| Variable | Sert à |
+|---|---|
+| `BC_API_URL` | adresse du moteur vue depuis ce serveur, `http://127.0.0.1:8081` par défaut |
+| `NEXT_PUBLIC_API_BASE_URL` | adresse publique de l'API, montrée dans les exemples de code |
 
-```
-app/
-  layout.tsx            Layout global (Navbar + Footer, polices)
-  page.tsx              Accueil (landing)
-  docs/page.tsx         Documentation (référence des endpoints réels)
-  login/page.tsx        Connexion (réelle) + Inscription (UI, à câbler)
-  console/page.tsx      Tableau de bord (garde d'authentification)
-  console/api-key/page.tsx   Clé d'API (POST /v1/registration)
-  audit/page.tsx        Audit (GET .../traces)
-  pricing/page.tsx      Tarifs
-components/             Navbar, Footer, Button, CodeWindow, Field, PageHeader, AuthGate, icons…
-lib/
-  api.ts                Client API (base URL, JWT Bearer, appels alignés backend)
-  endpoints.ts          Liste réelle des endpoints (pour la doc)
-```
+Les deux sont lues à la construction : les changer demande `npm run build`.
 
-## Endpoints consommés (alignés backend, rien d'inventé)
+## Où est quoi
 
-- `POST /v1/auth/login` — connexion → JWT stocké et rejoué en `Authorization: Bearer`.
-- `GET /v1/auth/me` — profil courant (garde de la console).
-- `POST /v1/registration` — génération de la clé d'API.
-- `GET /v1/businesses/{businessId}/traces` — audit.
+| Dossier | Contenu |
+|---|---|
+| `app/page.tsx`, `app/docs`, `app/pricing`, `app/legal` | pages publiques |
+| `app/console` | espace du développeur |
+| `app/admin` | administration du moteur |
+| `components/Espace.tsx` | cadre commun aux deux espaces : menu, session, messages plein écran |
+| `lib/api.ts` | tous les appels au moteur, et leurs types |
+| `lib/session.ts`, `lib/auth-context.tsx` | session partagée avec Business Book |
 
-**Non câblé (volontairement) :** l'inscription utilisateur et la régénération de clé (endpoints à décider
-avec l'équipe) — l'UI est prête, les `onSubmit` sont commentés.
+## Vérifier
 
-## Build de production
-
-```bash
-npm run build && npm run start
-```
-
-Déployable tel quel sur Vercel (projet Next.js autonome).
+`npx tsc --noEmit` et `npm run build` ici. Les parcours dans un navigateur sont dans le dépôt du site : `e2e/developer.spec.ts`.

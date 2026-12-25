@@ -14,7 +14,7 @@ export default function Field({
       <input
         id={id}
         className={cn(
-          "h-11 w-full border border-line bg-white px-3.5 text-sm text-body outline-none transition-colors placeholder:text-muted/60 focus:border-brand",
+          "h-11 w-full border border-line bg-surface px-3.5 text-sm text-body outline-none transition-colors placeholder:text-muted/60 focus:border-brand",
           className
         )}
         {...rest}

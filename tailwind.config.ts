@@ -1,73 +1,52 @@
 import type { Config } from "tailwindcss";
 
+/** Couleur définie dans globals.css, une valeur en clair et une en sombre. */
+const v = (nom: string) => `rgb(var(--${nom}) / <alpha-value>)`;
+
+/** Mêmes couleurs, mêmes arrondis et même police que le site BusinessBook. */
 const config: Config = {
+  darkMode: "class",
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
-    // Angles À PEINE arrondis — on garde l'impression du carré, pas du "pilule".
-    // full (9999px) reste réservé aux badges/avatars réellement circulaires.
     borderRadius: {
       none: "0",
-      sm: "2px",
-      DEFAULT: "3px",
-      md: "4px",
-      lg: "5px",
-      xl: "6px",
-      "2xl": "8px",
-      "3xl": "10px",
+      sm: "4px",
+      DEFAULT: "6px",
+      md: "6px",
+      lg: "8px",
+      xl: "12px",
+      "2xl": "16px",
+      "3xl": "16px",
       full: "9999px",
     },
     extend: {
       colors: {
-        ink: "#0A1730", // navy TRÈS foncé — grands titres
-        body: "#0F1B33", // texte principal (plus foncé qu'avant, mieux lisible)
-        muted: "#48546B", // texte secondaire (assombri pour le contraste)
-        line: "#E2E7F0", // bordure hairline
-        subtle: "#F4F6FA", // fond de section alterné
-        tint: "#ECF1FE", // fond bleuté discret
-        brand: {
-          DEFAULT: "#1B4DF5", // bleu primaire
-          hover: "#163FCC",
-        },
-        // Vert d'accent (état actif / consommation) — reprend l'esprit de la maquette.
-        ok: "#0E9F6E",
-        "ok-strong": "#047857",
-        "ok-tint": "#E6F6EF",
-        danger: "#B42318",
+        canvas: v("canvas"), // fond de page
+        surface: v("surface"), // fond de carte
+        subtle: v("subtle"), // fond discret
+        tint: v("tint"), // fond bleuté, élément choisi
+        accent: v("accent"), // texte sur ce fond
+        ink: v("ink"), // titres
+        body: v("body"), // texte
+        muted: v("muted"), // texte secondaire
+        line: v("line"), // bordures
+        brand: { DEFAULT: "#2563EB", hover: "#1D4ED8" },
+        ok: { DEFAULT: "#059669", strong: "#047857", tint: v("ok-tint") },
+        danger: { DEFAULT: "#C21F1F", strong: "#991B1B" },
+        warn: { DEFAULT: v("warn"), tint: v("warn-tint") },
+        night: "#0F172A", // toujours sombre : code et voile derrière une fenêtre
       },
       fontFamily: {
-        // display et sans partagent la même police ronde : cohérence totale de l'UI.
-        display: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
-        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        display: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
-      maxWidth: {
-        container: "1200px",
-      },
-      boxShadow: {
-        card: "0 1px 2px rgba(11,27,58,.05)",
-        pop: "0 8px 28px rgba(11,27,58,.10)",
-        glow: "0 30px 70px -20px rgba(27,77,245,.35), 0 10px 30px -10px rgba(11,27,58,.25)",
-        "glow-sm": "0 12px 30px -8px rgba(27,77,245,.28)",
-      },
+      maxWidth: { container: "1200px" },
+      boxShadow: { pop: "0 8px 28px rgba(15,23,42,.14)" },
       keyframes: {
-        "fade-up": {
-          from: { opacity: "0", transform: "translateY(8px)" },
-          to: { opacity: "1", transform: "translateY(0)" },
-        },
-        float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-10px)" },
-        },
-        "pulse-soft": {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: ".55" },
-        },
+        "fade-up": { from: { opacity: "0", transform: "translateY(8px)" }, to: { opacity: "1", transform: "translateY(0)" } },
       },
-      animation: {
-        "fade-up": "fade-up .5s ease-out both",
-        float: "float 6s ease-in-out infinite",
-        "pulse-soft": "pulse-soft 2.2s ease-in-out infinite",
-      },
+      animation: { "fade-up": "fade-up .25s ease-out both" },
     },
   },
   plugins: [],

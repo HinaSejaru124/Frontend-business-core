@@ -28,6 +28,7 @@ import {
   IconChevronDown,
   IconChevronRight,
 } from "@/components/icons";
+import { etat } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 function dateFr(iso: string | null): string {
@@ -102,7 +103,7 @@ export default function AdminDeveloperManage() {
   if (err) return <LoadError>Impossible de charger ce développeur.</LoadError>;
   if (!data)
     return (
-      <div className="rounded-xl border border-line bg-white p-6">
+      <div className="rounded-xl border border-line bg-surface p-6">
         <LoadingBlock lines={5} />
       </div>
     );
@@ -151,7 +152,7 @@ export default function AdminDeveloperManage() {
                 <select
                   value={planChoisi}
                   onChange={(e) => setPlanChoisi(e.target.value)}
-                  className="h-9 appearance-none rounded-lg border border-line bg-white pl-3 pr-8 text-[13px] text-body outline-none focus:border-brand"
+                  className="h-9 appearance-none rounded-lg border border-line bg-surface pl-3 pr-8 text-[13px] text-body outline-none focus:border-brand"
                 >
                   {plans.map((p) => (
                     <option key={p} value={p}>{p}</option>
@@ -233,7 +234,7 @@ export default function AdminDeveloperManage() {
                     <span className="grid h-8 w-8 flex-none place-items-center rounded-lg bg-[#7C3AED] text-white [&_svg]:h-4 [&_svg]:w-4 [&_svg]:stroke-2"><IconLayers /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13.5px] font-semibold text-ink">{app.nom}</span>
-                      <span className="block text-[11.5px] text-muted">v{app.numeroVersion} · {app.cycleVie}</span>
+                      <span className="block text-[11.5px] text-muted">v{app.numeroVersion} · {etat(app.cycleVie)}</span>
                     </span>
                     <span className="flex-none rounded-full bg-tint px-2.5 py-0.5 text-[11px] font-semibold text-brand">{cles.length} clé(s)</span>
                   </button>
@@ -278,15 +279,15 @@ export default function AdminDeveloperManage() {
 
       {/* Toast */}
       {toast && (
-        <div className={cn("fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border px-4 py-3 text-[13px] shadow-glow", toast.ok ? "border-ok/30 bg-ok-tint text-ok-strong" : "border-danger/30 bg-white text-danger")}>
+        <div className={cn("fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border px-4 py-3 text-[13px]", toast.ok ? "border-ok/30 bg-ok-tint text-ok-strong" : "border-danger/30 bg-surface text-danger")}>
           {toast.texte}
         </div>
       )}
 
       {/* Modale de confirmation */}
       {confirm && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" onClick={() => !busy && setConfirm(null)}>
-          <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-glow" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 grid place-items-center bg-night/50 p-4" onClick={() => !busy && setConfirm(null)}>
+          <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start gap-3">
               <span className={cn("grid h-11 w-11 flex-none place-items-center rounded-full text-white shadow-sm [&_svg]:h-5 [&_svg]:w-5 [&_svg]:stroke-2", confirm.danger ? "bg-danger" : "bg-brand")}>
                 {confirm.danger ? <IconBan /> : <IconCheck />}
@@ -317,7 +318,7 @@ export default function AdminDeveloperManage() {
 
 function TableCles({ cles, onRevoke }: { cles: AdminDeveloperDetail["cles"]; onRevoke: (cle: AdminDeveloperDetail["cles"][number]) => void }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-white">
+    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full min-w-[620px] text-left">
         <thead>
           <tr className="border-b border-line text-[11px] uppercase tracking-wide text-muted">

@@ -25,12 +25,14 @@ import {
   updateRuleForVersion,
   deleteRuleForVersion,
   createOperation,
+  listOperationsForVersion,
   CATALOGUE_FORMES_PRIX,
   TOUTES_CAPACITES,
   CAPACITES_SUPPORTEES,
   CATALOGUE_DECLENCHEURS,
   CATALOGUE_ETAPES,
   ApiError,
+  type Charge,
   type BusinessType,
   type BusinessTypeVersion,
   type ConfigParam,
@@ -43,43 +45,40 @@ import {
   type Declencheur,
   type TypeEtape,
   type EtapeOperationInput,
+  type DefinitionOperation,
 } from "@/lib/api";
 import { Button } from "@/components/Button";
 import Field from "@/components/Field";
-import { Banner, EmptyState, LoadingBlock } from "@/components/Feedback";
+import { Banner, ChargementEnErreur, EmptyState, LoadingBlock } from "@/components/Feedback";
 import { IconPlus, IconCheck } from "@/components/icons";
+import ListeOperations from "@/components/ListeOperations";
 import RegleEditor from "@/components/RegleEditor";
+import EtatBadge from "@/components/EtatBadge";
 import { cn } from "@/lib/cn";
-
-type Charge<T> = { state: "loading" | "error" | "ok"; data: T | null };
-
-function StatutBadge({ statut }: { statut: string }) {
-  const style =
-    statut === "PUBLIE"
-      ? "border-ok/60 bg-ok-tint text-ok-strong"
-      : statut === "ARCHIVE"
-        ? "border-line bg-subtle text-muted"
-        : "border-brand/40 bg-brand/5 text-brand";
-  return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold", style)}>
-      {statut === "PUBLIE" && <span className="h-1.5 w-1.5 rounded-full bg-ok" />}
-      {statut}
-    </span>
-  );
-}
 
 export default function BusinessTypeDetailPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
 
-  const [type, setType] = useState<Charge<BusinessType>>({ state: "loading", data: null });
-  const [versions, setVersions] = useState<{ state: "loading" | "error" | "ok"; data: BusinessTypeVersion[] }>({
+  const [type, setType] = useState<Charge<BusinessType | null>>({ state: "loading", data: null });
+  const [versions, setVersions] = useState<Charge<BusinessTypeVersion[]>>({
     state: "loading",
     data: [],
   });
   const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
   const [action, setAction] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "err"; texte: string } | null>(null);
+
+  const [roles, setRoles] = useState<Charge<RoleMetier[]>>({ state: "loading", data: [] });
+
+  const chargerRoles = useCallback(() => {
+    if (selectedVersion === null) return;
+    listRoles(id, selectedVersion)
+      .then((data) => setRoles({ state: "ok", data }))
+      .catch(() => setRoles({ state: "error", data: [] }));
+  }, [id, selectedVersion]);
+
+  useEffect(chargerRoles, [chargerRoles]);
 
   const chargerType = useCallback(() => {
     getBusinessType(id)
@@ -177,11 +176,10 @@ export default function BusinessTypeDetailPage() {
 
       <div className="mt-4 flex flex-col justify-between gap-4 border-b border-line pb-6 sm:flex-row sm:items-end">
         <div>
-          <div className="text-[12px] font-semibold uppercase tracking-wider text-brand">Type métier</div>
-          <h1 className="mt-2 font-display text-2xl font-bold text-ink">{t.nom}</h1>
+          <h1 className="text-2xl font-bold text-ink">{t.nom}</h1>
           <div className="mt-2 flex items-center gap-2.5">
             <code className="font-mono text-[13px] text-muted">{t.code}</code>
-            <StatutBadge statut={t.statut} />
+            <EtatBadge code={t.statut} />
           </div>
         </div>
         <div className="flex flex-none gap-2">
@@ -195,7 +193,7 @@ export default function BusinessTypeDetailPage() {
       </div>
 
       {message && (
-        <div className={cn("mt-5 rounded-lg border-l-2 px-4 py-3 text-sm", message.type === "ok" ? "border-ok bg-ok/5 text-ink" : "border-danger bg-danger/5 text-danger")}>
+        <div role="status" className={cn("mt-5 rounded-lg border-l-2 px-4 py-3 text-sm", message.type === "ok" ? "border-ok bg-ok/5 text-ink" : "border-danger bg-danger/5 text-danger")}>
           {message.texte}
         </div>
       )}
@@ -203,46 +201,39 @@ export default function BusinessTypeDetailPage() {
       {/* Versions */}
       <section className="mt-8">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-semibold text-ink">Versions</h2>
-          <Button size="sm" onClick={onCreerVersion} disabled={action}>
+          <h2 className="text-lg font-semibold text-ink">Versions</h2>
+          <Button size="sm" onClick={onCreerVersion} disabled={action || t.statut !== "PUBLIE"}>
             <IconPlus className="h-4 w-4" /> Nouvelle version
           </Button>
         </div>
 
         <div className="mt-3">
           {versions.state === "loading" && <LoadingBlock lines={2} />}
+          {versions.state === "error" && <ChargementEnErreur />}
           {versions.state === "ok" && versions.data.length === 0 && (
-            <EmptyState title="Aucune version" description="Créez la première version pour pouvoir y ajouter offres, règles et opérations." />
+            <EmptyState title="Aucune version" description={t.statut === "PUBLIE"
+              ? "Créez la première version pour pouvoir y ajouter offres, rôles, règles et opérations."
+              : "Publiez d'abord le type : une version ne se crée que sur un type publié."} />
           )}
           {versions.state === "ok" && versions.data.length > 0 && (
-            <div className="divide-y divide-line border border-line bg-white">
+            <div className="divide-y divide-line rounded-xl border border-line bg-surface overflow-hidden">
               {versions.data.map((v) => (
-                <button
-                  key={v.id}
-                  onClick={() => setSelectedVersion(v.numero)}
-                  className={cn(
-                    "flex w-full items-center gap-4 px-5 py-3.5 text-left transition-colors",
-                    selectedVersion === v.numero ? "bg-tint" : "hover:bg-subtle"
-                  )}
-                >
-                  <span className="font-mono text-sm font-semibold text-ink">v{v.numero}</span>
-                  <span className="text-sm text-muted">{v.libelle}</span>
+                <div key={v.id} className={cn("flex items-center gap-4 pr-5 transition-colors", selectedVersion === v.numero ? "bg-tint" : "hover:bg-subtle")}>
+                  <button type="button" onClick={() => setSelectedVersion(v.numero)} aria-pressed={selectedVersion === v.numero}
+                    className="flex min-w-0 flex-1 items-center gap-4 py-3.5 pl-5 text-left">
+                    <span className="font-mono text-sm font-semibold text-ink">v{v.numero}</span>
+                    <span className="truncate text-sm text-muted">{v.immuable ? "Utilisable par vos applications" : "Brouillon, modifiable"}</span>
+                  </button>
                   {v.immuable ? (
-                    <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-ok/60 bg-ok-tint px-2.5 py-0.5 text-[11px] font-semibold text-ok-strong">
+                    <span className="inline-flex flex-none items-center gap-1.5 rounded-full border border-ok/60 bg-ok-tint px-2.5 py-0.5 text-xs font-medium text-ok-strong">
                       <IconCheck className="h-3 w-3" /> Publiée
                     </span>
                   ) : (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="ml-auto"
-                      onClick={(e) => { e.stopPropagation(); onPublierVersion(v.numero); }}
-                      disabled={action}
-                    >
+                    <Button size="sm" variant="secondary" onClick={() => onPublierVersion(v.numero)} disabled={action}>
                       Publier cette version
                     </Button>
                   )}
-                </button>
+                </div>
               ))}
             </div>
           )}
@@ -252,28 +243,29 @@ export default function BusinessTypeDetailPage() {
       {versionCourante && (
         <>
           <section className="mt-10">
-            <h2 className="font-display text-lg font-semibold text-ink">Offres — v{versionCourante.numero}</h2>
+            <h2 className="text-lg font-semibold text-ink">Offres — v{versionCourante.numero}</h2>
             <OffresSection typeId={id} numero={versionCourante.numero} />
           </section>
 
           <section className="mt-10">
-            <h2 className="font-display text-lg font-semibold text-ink">Rôles métier — v{versionCourante.numero}</h2>
-            <RolesSection typeId={id} numero={versionCourante.numero} />
+            <h2 className="text-lg font-semibold text-ink">Rôles métier — v{versionCourante.numero}</h2>
+            <RolesSection typeId={id} numero={versionCourante.numero} roles={roles} charger={chargerRoles} />
           </section>
 
           <section className="mt-10">
-            <h2 className="font-display text-lg font-semibold text-ink">Règles — v{versionCourante.numero}</h2>
+            <h2 className="text-lg font-semibold text-ink">Règles — v{versionCourante.numero}</h2>
             <ReglesSection typeId={id} numero={versionCourante.numero} />
           </section>
 
           <section className="mt-10">
-            <h2 className="font-display text-lg font-semibold text-ink">Opérations — v{versionCourante.numero}</h2>
-            <OperationsSection typeId={id} numero={versionCourante.numero} />
+            <h2 className="text-lg font-semibold text-ink">Opérations — v{versionCourante.numero}</h2>
+            <OperationsSection key={versionCourante.numero} typeId={id} numero={versionCourante.numero}
+              roles={roles.data} modifiable={!versionCourante.immuable} />
           </section>
 
           {/* Configuration de la version sélectionnée */}
           <section className="mt-10">
-            <h2 className="font-display text-lg font-semibold text-ink">
+            <h2 className="text-lg font-semibold text-ink">
               Configuration — v{versionCourante.numero}
               {versionCourante.immuable && <span className="ml-2 text-sm font-normal text-muted">(publiée, mais les paramètres restent modifiables sauf s&apos;ils sont verrouillés)</span>}
             </h2>
@@ -286,7 +278,7 @@ export default function BusinessTypeDetailPage() {
 }
 
 function ConfigParamsSection({ typeId, numero }: { typeId: string; numero: number }) {
-  const [params, setParams] = useState<{ state: "loading" | "error" | "ok"; data: ConfigParam[] }>({
+  const [params, setParams] = useState<Charge<ConfigParam[]>>({
     state: "loading",
     data: [],
   });
@@ -322,12 +314,13 @@ function ConfigParamsSection({ typeId, numero }: { typeId: string; numero: numbe
   }
 
   return (
-    <div className="mt-3 border border-line bg-white p-5">
+    <div className="mt-3 rounded-xl border border-line bg-surface p-5">
       {params.state === "loading" && <LoadingBlock lines={2} />}
+      {params.state === "error" && <ChargementEnErreur />}
       {params.state === "ok" && params.data.length > 0 && (
-        <ul className="mb-5 divide-y divide-line border border-line">
+        <ul className="mb-5 divide-y divide-line rounded-lg border border-line">
           {params.data.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+            <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-sm">
               <code className="font-mono font-semibold text-ink">{p.cle}</code>
               <span className="text-muted">=</span>
               <span className="text-body">{p.valeur}</span>
@@ -361,7 +354,7 @@ function ConfigParamsSection({ typeId, numero }: { typeId: string; numero: numbe
 const OFFRE_VIDE = { nom: "", formePrix: "FIXE" as FormePrix, prix: "", capacites: new Set<TypeCapacite>() };
 
 function OffresSection({ typeId, numero }: { typeId: string; numero: number }) {
-  const [offres, setOffres] = useState<{ state: "loading" | "error" | "ok"; data: Offre[] }>({
+  const [offres, setOffres] = useState<Charge<Offre[]>>({
     state: "loading",
     data: [],
   });
@@ -438,15 +431,16 @@ function OffresSection({ typeId, numero }: { typeId: string; numero: number }) {
   }
 
   return (
-    <div className="mt-3 border border-line bg-white p-5">
+    <div className="mt-3 rounded-xl border border-line bg-surface p-5">
       {offres.state === "loading" && <LoadingBlock lines={2} />}
+      {offres.state === "error" && <ChargementEnErreur />}
       {offres.state === "ok" && offres.data.length === 0 && (
         <p className="mb-5 text-sm text-muted">Aucune offre pour cette version.</p>
       )}
       {offres.state === "ok" && offres.data.length > 0 && (
-        <ul className="mb-5 divide-y divide-line border border-line">
+        <ul className="mb-5 divide-y divide-line rounded-lg border border-line">
           {offres.data.map((o) => (
-            <li key={o.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+            <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-sm">
               <span className="font-semibold text-ink">{o.nom}</span>
               <span className="text-muted">{o.formePrix}{o.prix != null ? ` · ${o.prix}` : ""}</span>
               <div className="flex gap-1.5">
@@ -472,7 +466,7 @@ function OffresSection({ typeId, numero }: { typeId: string; numero: number }) {
           <span className="mb-1.5 block text-sm font-medium text-ink">Forme de prix</span>
           <select value={form.formePrix}
             onChange={(e) => setForm((f) => ({ ...f, formePrix: e.target.value as FormePrix }))}
-            className="h-11 w-full border border-line bg-white px-3 text-sm outline-none focus:border-brand">
+            className="h-11 w-full border border-line bg-surface px-3 text-sm outline-none focus:border-brand">
             {CATALOGUE_FORMES_PRIX.map((fp) => <option key={fp} value={fp}>{fp}</option>)}
           </select>
         </label>
@@ -510,23 +504,14 @@ function OffresSection({ typeId, numero }: { typeId: string; numero: number }) {
 
 const ROLE_VIDE = { code: "", categorie: "OPERATEUR" as CategorieActeur };
 
-function RolesSection({ typeId, numero }: { typeId: string; numero: number }) {
-  const [roles, setRoles] = useState<{ state: "loading" | "error" | "ok"; data: RoleMetier[] }>({
-    state: "loading",
-    data: [],
-  });
+/** Les rôles sont chargés par la page : la déclaration d'une opération en a besoin aussi. */
+function RolesSection({ typeId, numero, roles, charger }: {
+  typeId: string; numero: number; roles: Charge<RoleMetier[]>; charger: () => void;
+}) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(ROLE_VIDE);
   const [submitting, setSubmitting] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-
-  const charger = useCallback(() => {
-    listRoles(typeId, numero)
-      .then((data) => setRoles({ state: "ok", data }))
-      .catch(() => setRoles({ state: "error", data: [] }));
-  }, [typeId, numero]);
-
-  useEffect(charger, [charger]);
 
   function commencerEdition(r: RoleMetier) {
     setEditingId(r.id);
@@ -568,15 +553,16 @@ function RolesSection({ typeId, numero }: { typeId: string; numero: number }) {
   }
 
   return (
-    <div className="mt-3 border border-line bg-white p-5">
+    <div className="mt-3 rounded-xl border border-line bg-surface p-5">
       {roles.state === "loading" && <LoadingBlock lines={2} />}
+      {roles.state === "error" && <ChargementEnErreur />}
       {roles.state === "ok" && roles.data.length === 0 && (
         <p className="mb-5 text-sm text-muted">Aucun rôle métier pour cette version.</p>
       )}
       {roles.state === "ok" && roles.data.length > 0 && (
-        <ul className="mb-5 divide-y divide-line border border-line">
+        <ul className="mb-5 divide-y divide-line rounded-lg border border-line">
           {roles.data.map((r) => (
-            <li key={r.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+            <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-sm">
               <code className="font-mono font-semibold text-ink">{r.code}</code>
               <span className="rounded-full border border-line bg-subtle px-2 py-0.5 text-[11px] text-muted">{r.categorie}</span>
               <div className="ml-auto flex gap-2">
@@ -595,7 +581,7 @@ function RolesSection({ typeId, numero }: { typeId: string; numero: number }) {
           <span className="mb-1.5 block text-sm font-medium text-ink">Catégorie</span>
           <select value={form.categorie} disabled={!!editingId}
             onChange={(e) => setForm((f) => ({ ...f, categorie: e.target.value as CategorieActeur }))}
-            className="h-11 w-full border border-line bg-white px-3 text-sm outline-none focus:border-brand disabled:bg-subtle disabled:text-muted">
+            className="h-11 w-full border border-line bg-surface px-3 text-sm outline-none focus:border-brand disabled:bg-subtle disabled:text-muted">
             <option value="OPERATEUR">OPERATEUR</option>
             <option value="BENEFICIAIRE">BENEFICIAIRE</option>
           </select>
@@ -614,7 +600,7 @@ function RolesSection({ typeId, numero }: { typeId: string; numero: number }) {
 }
 
 function ReglesSection({ typeId, numero }: { typeId: string; numero: number }) {
-  const [regles, setRegles] = useState<{ state: "loading" | "error" | "ok"; data: RegleMetier[] }>({
+  const [regles, setRegles] = useState<Charge<RegleMetier[]>>({
     state: "loading",
     data: [],
   });
@@ -639,20 +625,25 @@ function ReglesSection({ typeId, numero }: { typeId: string; numero: number }) {
   );
 }
 
-function OperationsSection({ typeId, numero }: { typeId: string; numero: number }) {
-  const [roles, setRoles] = useState<RoleMetier[]>([]);
+function OperationsSection({ typeId, numero, roles, modifiable }: {
+  typeId: string; numero: number; roles: RoleMetier[]; modifiable: boolean;
+}) {
+  const [operations, setOperations] = useState<Charge<DefinitionOperation[]>>({ state: "loading", data: [] });
   const [nom, setNom] = useState("");
   const [roleDeclencheur, setRoleDeclencheur] = useState("");
   const [declencheurRegles, setDeclencheurRegles] = useState<Declencheur>("AVANT_VENTE");
   const [etapes, setEtapes] = useState<TypeEtape[]>([]);
   const [etapeAAjouter, setEtapeAAjouter] = useState<TypeEtape>(CATALOGUE_ETAPES[0]);
-  const [creees, setCreees] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
-  useEffect(() => {
-    listRoles(typeId, numero).then(setRoles).catch(() => setRoles([]));
+  const charger = useCallback(() => {
+    listOperationsForVersion(typeId, numero)
+      .then((data) => setOperations({ state: "ok", data }))
+      .catch(() => setOperations({ state: "error", data: [] }));
   }, [typeId, numero]);
+
+  useEffect(charger, [charger]);
 
   function ajouterEtape() {
     setEtapes((e) => [...e, etapeAAjouter]);
@@ -676,8 +667,8 @@ function OperationsSection({ typeId, numero }: { typeId: string; numero: number 
     setSubmitting(true);
     try {
       const etapesInput: EtapeOperationInput[] = etapes.map((typeEtape, ordre) => ({ ordre, typeEtape }));
-      const operation = await createOperation(typeId, numero, nom.trim(), roleDeclencheur, declencheurRegles, etapesInput);
-      setCreees((c) => [...c, operation.nom]);
+      await createOperation(typeId, numero, nom.trim(), roleDeclencheur, declencheurRegles, etapesInput);
+      charger();
       setNom("");
       setEtapes([]);
     } catch (err) {
@@ -688,31 +679,29 @@ function OperationsSection({ typeId, numero }: { typeId: string; numero: number 
   }
 
   return (
-    <div className="mt-3 border border-line bg-white p-5">
-      {creees.length > 0 && (
-        <ul className="mb-5 divide-y divide-line border border-line">
-          {creees.map((n, i) => (
-            <li key={`${n}-${i}`} className="px-4 py-2.5 text-sm font-semibold text-ink">{n}</li>
-          ))}
-        </ul>
-      )}
+    <div className="mt-3 rounded-xl border border-line bg-surface p-5">
+      <ListeOperations operations={operations}
+        vide={<p className="mb-5 text-sm text-muted">Aucune opération pour cette version.</p>} />
 
-      <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-2">
+      {!modifiable ? (
+        <p className="mt-4 text-sm text-muted">Version publiée : ses opérations ne changent plus. Créez une nouvelle version pour en ajouter.</p>
+      ) : (
+      <form onSubmit={onSubmit} className="mt-5 grid gap-3 sm:grid-cols-2">
         <Field label="Nom de l'opération" id="op-nom" placeholder="ex. vente" value={nom}
           onChange={(e) => setNom(e.target.value)} required />
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-ink">Rôle déclencheur</span>
           <select value={roleDeclencheur} onChange={(e) => setRoleDeclencheur(e.target.value)}
-            className="h-11 w-full border border-line bg-white px-3 text-sm outline-none focus:border-brand">
-            <option value="">— Sélectionner un rôle —</option>
-            {roles.map((r) => <option key={r.id} value={r.code}>{r.code}</option>)}
+            className="h-11 w-full border border-line bg-surface px-3 text-sm outline-none focus:border-brand">
+            <option value="">Aucun : votre application décide qui peut la lancer</option>
+            {roles.filter((r) => r.categorie === "OPERATEUR").map((r) => <option key={r.id} value={r.code}>{r.code}</option>)}
           </select>
         </label>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-ink">Déclencheur de règles</span>
           <select value={declencheurRegles}
             onChange={(e) => setDeclencheurRegles(e.target.value as Declencheur)}
-            className="h-11 w-full border border-line bg-white px-3 text-sm outline-none focus:border-brand">
+            className="h-11 w-full border border-line bg-surface px-3 text-sm outline-none focus:border-brand">
             {CATALOGUE_DECLENCHEURS.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
         </label>
@@ -721,7 +710,7 @@ function OperationsSection({ typeId, numero }: { typeId: string; numero: number 
           <span className="mb-1.5 block text-sm font-medium text-ink">Étapes (dans l&apos;ordre)</span>
           {etapes.length === 0 && <p className="mb-2 text-sm text-muted">Aucune étape ajoutée.</p>}
           {etapes.length > 0 && (
-            <ol className="mb-3 divide-y divide-line border border-line">
+            <ol className="mb-3 divide-y divide-line rounded-lg border border-line">
               {etapes.map((typeEtape, index) => (
                 <li key={`${typeEtape}-${index}`} className="flex items-center gap-3 px-4 py-2 text-sm">
                   <span className="font-mono text-xs text-muted">{index}</span>
@@ -735,9 +724,9 @@ function OperationsSection({ typeId, numero }: { typeId: string; numero: number 
               ))}
             </ol>
           )}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <select value={etapeAAjouter} onChange={(e) => setEtapeAAjouter(e.target.value as TypeEtape)}
-              className="h-11 flex-1 border border-line bg-white px-3 text-sm outline-none focus:border-brand">
+              className="h-11 min-w-40 flex-1 border border-line bg-surface px-3 text-sm outline-none focus:border-brand">
               {CATALOGUE_ETAPES.map((et) => <option key={et} value={et}>{et}</option>)}
             </select>
             <Button type="button" size="sm" variant="secondary" onClick={ajouterEtape}>Ajouter à la séquence</Button>
@@ -750,6 +739,7 @@ function OperationsSection({ typeId, numero }: { typeId: string; numero: number 
           </Button>
         </div>
       </form>
+      )}
       {erreur && <div className="mt-3"><Banner variant="error">{erreur}</Banner></div>}
     </div>
   );

@@ -20,22 +20,20 @@ import {
   type Dashboard,
   type Plan,
   type UsagePoint,
+  type Charge,
 } from "@/lib/api";
 import {
-  IconArrowRight,
   IconKey,
   IconActivity,
-  IconBook,
   IconBuilding,
-  IconBan,
   IconCopy,
   IconCheck,
   IconCrown,
   IconLayers,
 } from "@/components/icons";
+import { pourcent } from "@/lib/format";
+import EtatBadge from "@/components/EtatBadge";
 import { cn } from "@/lib/cn";
-
-type Charge<T> = { state: "loading" | "error" | "ok"; data: T };
 
 function fmt(n: number): string {
   return n.toLocaleString("fr-FR");
@@ -62,13 +60,13 @@ function Kpi({
   detail?: string;
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5 transition-shadow hover:shadow-card">
+    <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 transition-shadow">
       <span className={cn("grid h-12 w-12 flex-none place-items-center rounded-xl", teinte)}>
         <Icone className="h-5 w-5" />
       </span>
       <div className="min-w-0">
         <div className="truncate text-[13px] text-muted">{libelle}</div>
-        <div className="mt-0.5 font-display text-2xl font-bold leading-tight text-ink">{valeur}</div>
+        <div className="mt-0.5 text-2xl font-bold leading-tight text-ink">{valeur}</div>
         {detail && <div className="mt-0.5 truncate text-[11.5px] text-muted">{detail}</div>}
       </div>
     </div>
@@ -88,9 +86,9 @@ function Carte({
   className?: string;
 }) {
   return (
-    <section className={cn("flex flex-col rounded-2xl border border-line bg-white p-6", className)}>
+    <section className={cn("flex flex-col rounded-2xl border border-line bg-surface p-6", className)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-[15px] font-bold text-ink">{titre}</h2>
+        <h2 className="text-[15px] font-bold text-ink">{titre}</h2>
         {action}
       </div>
       <div className="mt-5 flex-1">{children}</div>
@@ -151,23 +149,6 @@ function BarChart({ items, labelKey }: { items: { [k: string]: string | number }
   );
 }
 
-function StatutBadge({ value }: { value: string }) {
-  const style =
-    value === "PUBLIE" || value === "ACTIVE" || value === "COMPLETEE"
-      ? "text-ok-strong border-ok/60 bg-ok-tint"
-      : value === "ARCHIVE" || value === "FERMEE"
-        ? "text-muted border-line bg-subtle"
-        : "text-brand border-brand/40 bg-brand/5";
-  return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold", style)}>
-      {(value === "PUBLIE" || value === "ACTIVE" || value === "COMPLETEE") && (
-        <span className="h-1.5 w-1.5 rounded-full bg-ok" />
-      )}
-      {value}
-    </span>
-  );
-}
-
 function CopyableId({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
   function copier() {
@@ -206,7 +187,7 @@ function periodeJournal(p: PeriodeId): "JOUR" | "SEMAINE" | "MOIS" | null {
 }
 
 export default function ConsoleDashboard() {
-  const { profil, principal, refresh } = useAuth();
+  const { profil, refresh } = useAuth();
   const [types, setTypes] = useState<Charge<BusinessType[]>>({ state: "loading", data: [] });
   const [applications, setApplications] = useState<Charge<Application[]>>({ state: "loading", data: [] });
   const [usage, setUsage] = useState<Charge<Dashboard | null>>({ state: "loading", data: null });
@@ -302,18 +283,6 @@ export default function ConsoleDashboard() {
     },
     { label: "Première requête effectuée", done: (dash?.requetesCeMois ?? 0) > 0 },
   ];
-  const onboardingPct = Math.round(
-    (onboardingSteps.filter((s) => s.done).length / onboardingSteps.length) * 100
-  );
-
-  // Nom d'affichage : dérivé de l'e-mail réel (aucun nom n'est stocké côté compte développeur).
-  const nomAffiche = (principal ?? "").split("@")[0] || "développeur";
-  const dateDuJour = new Date().toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-
   // Limite d'applications du forfait courant, telle que paramétrée par l'administrateur.
   const planCourant = plans.find((p) => p.code === dash?.plan);
   const appsIllimitees =
@@ -333,23 +302,13 @@ export default function ConsoleDashboard() {
 
   return (
     <div className="animate-fade-up">
-      {/* ── Salutation ── */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="min-w-0">
-          <h1 className="font-display text-[26px] font-bold leading-tight text-ink">
-            Bonjour, {nomAffiche}
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Voici un aperçu de votre activité et de l&apos;utilisation de vos ressources.
-          </p>
-        </div>
-        <div className="flex-none rounded-xl border border-line bg-white px-4 py-2.5 text-[13px] text-body">
-          Aujourd&apos;hui : <span className="font-medium text-ink">{dateDuJour}</span>
-        </div>
-      </div>
+      <h1 className="text-2xl font-bold text-ink">Vue d&apos;ensemble</h1>
+      <p className="mt-1 text-sm text-muted">Les applications de {profil?.entrepriseNom ?? "votre entreprise"} et ce qu&apos;elles consomment.</p>
+
+      {dash && applications.state === "ok" && <OnboardingSteps steps={onboardingSteps} className="mt-6" />}
 
       {/* ── Indicateurs de tête ── */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {/* Pastilles en aplat plein et icône blanche : les fonds translucides (bg-…/10) donnaient des
             icônes délavées, peu lisibles. */}
         <Kpi
@@ -367,23 +326,17 @@ export default function ConsoleDashboard() {
         />
         <Kpi
           icone={IconActivity}
-          teinte="bg-[#5B47D1] text-white"
+          teinte="bg-[#6D28D9] text-white"
           libelle="Requêtes consommées"
           valeur={dash ? fmt(dash.requetesCeMois) : "—"}
           detail="ce mois-ci"
-        />
-        <Kpi
-          icone={IconBan}
-          teinte="bg-danger text-white"
-          libelle="Clés révoquées"
-          valeur={dash ? fmt(dash.nombreClesRevoquees) : "—"}
         />
       </div>
 
       {/* ── Journal des requêtes + forfait ── */}
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.7fr_1fr]">
         <Carte
-          titre="Journal des requêtes"
+          titre="Requêtes de vos applications"
           action={
             <Link href="/console/pricing" className="text-[12px] font-semibold text-brand hover:underline">
               Détails complets →
@@ -425,7 +378,7 @@ export default function ConsoleDashboard() {
                   <div className="flex items-center gap-2 text-[12px] text-muted">
                     <span className="h-2 w-2 rounded-full bg-brand" /> Total requêtes
                   </div>
-                  <div className="mt-1 font-display text-xl font-bold text-ink">
+                  <div className="mt-1 text-xl font-bold text-ink">
                     {totaux.state === "ok" ? fmt(totaux.data.total) : "—"}
                   </div>
                 </div>
@@ -433,11 +386,11 @@ export default function ConsoleDashboard() {
                   <div className="flex items-center gap-2 text-[12px] text-muted">
                     <span className="h-2 w-2 rounded-full bg-ok" /> Requêtes réussies
                   </div>
-                  <div className="mt-1 font-display text-xl font-bold text-ink">
+                  <div className="mt-1 text-xl font-bold text-ink">
                     {totaux.state === "ok" ? fmt(reussies) : "—"}
                     {totaux.state === "ok" && totaux.data.total > 0 && (
                       <span className="ml-1.5 text-[12px] font-normal text-muted">
-                        ({((reussies / totaux.data.total) * 100).toFixed(1)}%)
+                        ({pourcent(reussies / totaux.data.total)})
                       </span>
                     )}
                   </div>
@@ -446,11 +399,11 @@ export default function ConsoleDashboard() {
                   <div className="flex items-center gap-2 text-[12px] text-muted">
                     <span className="h-2 w-2 rounded-full bg-danger" /> Requêtes échouées
                   </div>
-                  <div className="mt-1 font-display text-xl font-bold text-ink">
+                  <div className="mt-1 text-xl font-bold text-ink">
                     {totaux.state === "ok" ? fmt(totaux.data.echouees) : "—"}
                     {totaux.state === "ok" && totaux.data.total > 0 && (
                       <span className="ml-1.5 text-[12px] font-normal text-muted">
-                        ({((totaux.data.echouees / totaux.data.total) * 100).toFixed(1)}%)
+                        ({pourcent(totaux.data.echouees / totaux.data.total)})
                       </span>
                     )}
                   </div>
@@ -488,13 +441,13 @@ export default function ConsoleDashboard() {
             <div className="flex h-full flex-col">
               <div className="flex items-center gap-2">
                 <IconCrown className="h-4 w-4 text-brand" />
-                <span className="font-display text-xl font-bold text-ink">{dash.plan}</span>
+                <span className="text-xl font-bold text-ink">{dash.plan}</span>
                 <span className="rounded-full border border-brand/35 bg-brand/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
                   Actuel
                 </span>
               </div>
               {planCourant && (
-                <div className="mt-3 font-display text-2xl font-bold text-ink">
+                <div className="mt-3 text-2xl font-bold text-ink">
                   {planCourant.prixMensuel > 0 ? (
                     <>
                       {fmt(planCourant.prixMensuel)}
@@ -577,7 +530,7 @@ export default function ConsoleDashboard() {
         </Carte>
 
         <Carte
-          titre="Top applications"
+          titre="Opérations par application"
           action={
             <Link href="/console/applications" className="text-[12px] font-semibold text-brand hover:underline">
               Tout voir →
@@ -586,7 +539,7 @@ export default function ConsoleDashboard() {
         >
           {!dash && <LoadingBlock lines={3} />}
           {dash && dash.topApplications.length === 0 && (
-            <p className="text-sm text-muted">Aucune requête sur les 30 derniers jours.</p>
+            <p className="text-sm text-muted">Aucune opération sur les 30 derniers jours.</p>
           )}
           {dash && dash.topApplications.length > 0 && (
             <BarChart
@@ -646,28 +599,11 @@ export default function ConsoleDashboard() {
         />
       )}
 
-      {/* ── Identité technique ── */}
-      <div className="mt-5 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-line bg-white p-5">
-          <div className="text-[12px] uppercase tracking-wider text-muted">Developer ID</div>
-          <div className="mt-1.5">{profil?.developerId ? <CopyableId value={profil.developerId} /> : "—"}</div>
-          <div className="mt-1 text-[11px] text-muted">Valeur de X-BC-Client-Id</div>
+      {profil?.developerId && (
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line bg-surface px-5 py-4 text-sm">
+          <span className="text-muted">Votre identifiant, à envoyer dans <code className="font-mono text-[13px]">X-BC-Client-Id</code></span>
+          <CopyableId value={profil.developerId} />
         </div>
-        <div className="rounded-2xl border border-line bg-white p-5">
-          <div className="text-[12px] uppercase tracking-wider text-muted">Tenant</div>
-          <div className="mt-1.5 truncate font-mono text-sm text-ink">{profil?.tenantId ?? "—"}</div>
-        </div>
-        <div className="rounded-2xl border border-line bg-white p-5">
-          <div className="text-[12px] uppercase tracking-wider text-muted">Acteur</div>
-          <div className="mt-1.5 truncate font-mono text-sm text-ink">{profil?.actorId || "—"}</div>
-        </div>
-      </div>
-
-      {!profil?.owner && (
-        <p className="mt-4 rounded-xl border-l-2 border-brand bg-tint px-4 py-3 text-sm text-ink">
-          Pour créer une application, vous devez être <strong>OWNER</strong>. Rapprochez-vous de
-          l&apos;administrateur.
-        </p>
       )}
 
       {/* ── Applications / Types métier ── */}
@@ -703,7 +639,7 @@ export default function ConsoleDashboard() {
                   <span className="truncate text-sm font-medium text-ink">{b.nom}</span>
                   <span className="font-mono text-[12px] text-muted">v{b.versionNumber}</span>
                   <span className="ml-auto flex-none">
-                    <StatutBadge value={b.cycleVie} />
+                    <EtatBadge code={b.cycleVie} />
                   </span>
                 </Link>
               ))}
@@ -741,7 +677,7 @@ export default function ConsoleDashboard() {
                   <code className="font-mono text-[13px] font-medium text-ink">{t.code}</code>
                   <span className="truncate text-sm text-muted">{t.nom}</span>
                   <span className="ml-auto flex-none">
-                    <StatutBadge value={t.statut} />
+                    <EtatBadge code={t.statut} />
                   </span>
                 </div>
               ))}
@@ -753,7 +689,7 @@ export default function ConsoleDashboard() {
       {/* ── Top opérations ── */}
       {dash && dash.topOperations.length > 0 && (
         <div className="mt-5">
-          <Carte titre="Top opérations (30 jours)">
+          <Carte titre="Opérations les plus fréquentes (30 jours)">
             <BarChart
               items={dash.topOperations.map((o) => ({ nom: o.nom, total: o.total }))}
               labelKey="nom"
@@ -762,42 +698,6 @@ export default function ConsoleDashboard() {
         </div>
       )}
 
-      {/* ── Démarrage — descendu en bas de page ── */}
-      <div className="mt-5">
-        <Carte
-          titre="Démarrage"
-          action={<span className="font-mono text-sm font-semibold text-brand">{onboardingPct}%</span>}
-        >
-          <OnboardingSteps steps={onboardingSteps} />
-        </Carte>
-      </div>
-
-      {/* ── Accès rapides ── */}
-      <h2 className="mt-8 font-display text-[15px] font-bold text-ink">Accès rapides</h2>
-      <div className="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {[
-          { href: "/console/applications", icon: IconBuilding, t: "Applications", d: "Créer, configurer et administrer vos applications." },
-          { href: "/console/business-types", icon: IconKey, t: "Types métier", d: "Le modèle (offres, rôles, règles) de vos applications." },
-          { href: "/console/audit", icon: IconActivity, t: "Audit", d: "Traces d'exécution de vos opérations." },
-          { href: "/console/docs", icon: IconBook, t: "Documentation", d: "Référence complète de l'API." },
-        ].map((c) => {
-          const Icon = c.icon;
-          return (
-            <Link
-              key={c.href}
-              href={c.href}
-              className="group rounded-2xl border border-line bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-card"
-            >
-              <div className="flex items-center justify-between">
-                <Icon className="h-5 w-5 text-brand" />
-                <IconArrowRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-1" />
-              </div>
-              <div className="mt-3 font-display text-[14.5px] font-bold text-ink">{c.t}</div>
-              <p className="mt-1 text-[13px] text-muted">{c.d}</p>
-            </Link>
-          );
-        })}
-      </div>
     </div>
   );
 }

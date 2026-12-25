@@ -105,13 +105,13 @@ export default function RequetesTab() {
   return (
     <div className="mt-8">
       {/* Sélecteur d'application — on choisit d'abord DE QUELLE application on veut le trafic. */}
-      <div className="rounded-xl border border-line bg-white p-4">
+      <div className="rounded-xl border border-line bg-surface p-4">
         <label className="block">
           <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider text-muted">Application</span>
           <select
             value={applicationId}
             onChange={(e) => { setApplicationId(e.target.value); setPage(0); }}
-            className="h-11 w-full max-w-md rounded-lg border border-line bg-white px-3 text-sm outline-none focus:border-brand"
+            className="h-11 w-full max-w-md rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-brand"
           >
             <option value="">Toutes mes applications</option>
             {applications.map((a) => (
@@ -122,7 +122,7 @@ export default function RequetesTab() {
       </div>
 
       {/* Filtres */}
-      <div className="mt-4 space-y-3 rounded-xl border border-line bg-white p-4">
+      <div className="mt-4 space-y-3 rounded-xl border border-line bg-surface p-4">
         <div className="flex flex-wrap items-center gap-2">
           {BUCKETS.map((c) => (
             <button
@@ -130,7 +130,7 @@ export default function RequetesTab() {
               onClick={() => { setCategorie(c.code); setPage(0); }}
               className={cn(
                 "rounded-lg border px-3.5 py-1.5 text-[13px] font-semibold transition-colors",
-                categorie === c.code ? "border-brand bg-brand text-white" : "border-line bg-white text-body hover:border-brand/40"
+                categorie === c.code ? "border-brand bg-brand text-white" : "border-line bg-surface text-body hover:border-brand/40"
               )}
             >
               {c.label}
@@ -144,7 +144,7 @@ export default function RequetesTab() {
               onClick={() => { setStatut(s.code); setPage(0); }}
               className={cn(
                 "rounded-lg border px-3 py-1 text-[12px] font-semibold transition-colors",
-                statut === s.code ? "border-ok bg-ok-tint text-ok-strong" : "border-line bg-white text-muted hover:border-ok/40"
+                statut === s.code ? "border-ok bg-ok-tint text-ok-strong" : "border-line bg-surface text-muted hover:border-ok/40"
               )}
             >
               {s.label}
@@ -157,7 +157,7 @@ export default function RequetesTab() {
               onClick={() => { setPeriode(p.code); setPage(0); }}
               className={cn(
                 "rounded-lg border px-3 py-1 text-[12px] font-semibold transition-colors",
-                periode === p.code ? "border-brand bg-tint text-brand" : "border-line bg-white text-muted hover:border-brand/40"
+                periode === p.code ? "border-brand bg-tint text-brand" : "border-line bg-surface text-muted hover:border-brand/40"
               )}
             >
               {p.label}
@@ -167,7 +167,7 @@ export default function RequetesTab() {
           <select
             value={methode}
             onChange={(e) => { setMethode(e.target.value); setPage(0); }}
-            className="rounded-lg border border-line bg-white px-2.5 py-1 text-[12px] font-semibold text-body outline-none focus:border-brand"
+            className="rounded-lg border border-line bg-surface px-2.5 py-1 text-[12px] font-semibold text-body outline-none focus:border-brand"
           >
             {METHODES.map((m) => (
               <option key={m} value={m}>{m || "Toutes méthodes"}</option>
@@ -180,13 +180,13 @@ export default function RequetesTab() {
             value={recherche}
             onChange={(e) => { setRecherche(e.target.value); setPage(0); }}
             placeholder="Rechercher un endpoint (ex. /operations)…"
-            className="h-9 w-full max-w-sm rounded-lg border border-line bg-white pl-8 pr-3 text-[13px] outline-none focus:border-brand"
+            className="h-9 w-full max-w-sm rounded-lg border border-line bg-surface pl-8 pr-3 text-[13px] outline-none focus:border-brand"
           />
         </div>
       </div>
 
       {state.status === "loading" && (
-        <div className="mt-5 rounded-xl border border-line bg-white p-5">
+        <div className="mt-5 rounded-xl border border-line bg-surface p-5">
           <LoadingBlock lines={4} />
         </div>
       )}
@@ -196,7 +196,7 @@ export default function RequetesTab() {
         </p>
       )}
       {state.status === "ok" && state.items.length === 0 && (
-        <div className="mt-5 rounded-xl border border-dashed border-line bg-white p-6 text-sm text-muted">
+        <div className="mt-5 rounded-xl border border-dashed border-line bg-surface p-6 text-sm text-muted">
           Aucune requête pour ce filtre. Exécutez un appel depuis votre application — il apparaît ici en
           quelques secondes.
         </div>
@@ -204,7 +204,7 @@ export default function RequetesTab() {
 
       {state.status === "ok" && state.items.length > 0 && (
         <>
-          <div className="mt-5 overflow-x-auto rounded-xl border border-line bg-white shadow-card">
+          <div className="mt-5 overflow-x-auto rounded-xl border border-line bg-surface">
             <table className="w-full min-w-[860px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line bg-subtle text-left">

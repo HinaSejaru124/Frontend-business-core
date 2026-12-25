@@ -9,7 +9,7 @@ export type DonutSlice = { label: string; value: number };
  * Chaque part est un arc proportionnel ; la légende donne le libellé, le compte réel et le %.
  * Utilisé pour « requêtes par entreprise / clé API » (une clé active par entreprise).
  */
-const PALETTE = ["#1B4DF5", "#0E9F6E", "#7C3AED", "#F59E0B", "#EC4899", "#0EA5E9", "#64748B"];
+const PALETTE = ["#2563EB", "#059669", "#7C3AED", "#F59E0B", "#EC4899", "#0EA5E9", "#64748B"];
 
 export default function DonutChart({ slices, unit = "requêtes" }: { slices: DonutSlice[]; unit?: string }) {
   const gid = useId();
@@ -20,7 +20,7 @@ export default function DonutChart({ slices, unit = "requêtes" }: { slices: Don
   if (total === 0) {
     return (
       <div className="grid h-[180px] place-items-center text-center text-sm text-muted">
-        Aucune requête sur la période.
+        Aucune donnée sur la période.
       </div>
     );
   }
@@ -49,7 +49,7 @@ export default function DonutChart({ slices, unit = "requêtes" }: { slices: Don
     <div className="flex flex-col items-center gap-6 sm:flex-row">
       <div className="relative flex-none">
         <svg viewBox="0 0 100 100" width="150" height="150" className="-rotate-90">
-          <circle cx="50" cy="50" r={R} fill="none" stroke="#EDF1F8" strokeWidth="12" />
+          <circle cx="50" cy="50" r={R} fill="none" stroke="rgb(var(--line))" strokeWidth="12" />
           {arcs.map((a, i) => (
             <circle
               key={a.label}
@@ -69,7 +69,7 @@ export default function DonutChart({ slices, unit = "requêtes" }: { slices: Don
         </svg>
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
           <div>
-            <div className="font-display text-2xl font-bold text-ink">
+            <div className="text-2xl font-bold text-ink">
               {(misEnAvant ? misEnAvant.value : total).toLocaleString("fr-FR")}
             </div>
             <div className="text-[11px] text-muted">

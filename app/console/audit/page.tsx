@@ -12,6 +12,7 @@ import {
   type OperationTrace,
   type StatutTrace,
 } from "@/lib/api";
+import { etat } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 const STATUT_STYLE: Record<StatutTrace, string> = {
@@ -23,7 +24,7 @@ const STATUT_STYLE: Record<StatutTrace, string> = {
 function StatutPill({ statut }: { statut: StatutTrace }) {
   return (
     <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold", STATUT_STYLE[statut])}>
-      {statut}
+      {etat(statut)}
     </span>
   );
 }
@@ -89,11 +90,11 @@ function ActivitesTab() {
             <select
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
-              className="h-11 w-full border border-line bg-white px-3 text-sm text-body outline-none focus:border-brand"
+              className="h-11 w-full border border-line bg-surface px-3 text-sm text-body outline-none focus:border-brand"
             >
               {businesses.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.nom} — v{b.versionNumber} ({b.cycleVie})
+                  {b.nom} — v{b.versionNumber} ({etat(b.cycleVie).toLowerCase()})
                 </option>
               ))}
             </select>
@@ -111,7 +112,7 @@ function ActivitesTab() {
       )}
 
       {traces && traces.length === 0 && (
-        <div className="mt-8 border border-dashed border-line bg-white p-6 text-sm text-muted">
+        <div className="mt-8 border border-dashed border-line bg-surface p-6 text-sm text-muted">
           <p className="font-medium text-ink">Aucune trace d&apos;opération pour cette application.</p>
           <p className="mt-2">
             C&apos;est normal si vos appels n&apos;ont pas encore <em>exécuté d&apos;opération</em>. Les
@@ -127,7 +128,7 @@ function ActivitesTab() {
       )}
 
       {traces && traces.length > 0 && (
-        <div className="mt-8 overflow-x-auto border border-line bg-white">
+        <div className="mt-8 overflow-x-auto rounded-xl border border-line bg-surface">
           <table className="w-full min-w-[720px] border-collapse text-sm">
             <thead>
               <tr className="border-b border-line bg-subtle text-left">
@@ -170,8 +171,7 @@ export default function ConsoleAuditPage() {
   return (
     <div className="animate-fade-up">
       <div className="border-b border-line pb-6">
-        <div className="text-[12px] font-semibold uppercase tracking-wider text-brand">Consultation</div>
-        <h1 className="mt-2 font-display text-3xl font-bold text-ink">Audit</h1>
+        <h1 className="text-2xl font-bold text-ink">Audit</h1>
         <p className="mt-1 text-sm text-muted">
           <strong>Activités</strong> : vos opérations métier (statut, idempotence). <strong>Requêtes</strong> :
           le détail de chaque appel HTTP, par catégorie facturable.

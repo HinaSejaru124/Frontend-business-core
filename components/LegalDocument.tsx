@@ -28,7 +28,7 @@ export default function LegalDocument({
           <div className="text-[12px] font-semibold uppercase tracking-wider text-brand">
             Document juridique
           </div>
-          <h1 className="mt-2 font-display text-3xl font-bold text-ink">{titre}</h1>
+          <h1 className="mt-2 text-3xl font-bold text-ink">{titre}</h1>
           {sousTitre && <p className="mt-2 text-sm leading-relaxed text-muted">{sousTitre}</p>}
           {version && <p className="mt-3 font-mono text-[12px] text-muted">{version}</p>}
         </header>
@@ -37,11 +37,11 @@ export default function LegalDocument({
           {blocs.map((b, i) => {
             if (b.t === "h") {
               return b.n === 3 ? (
-                <h3 key={i} className="mt-8 font-display text-[15px] font-bold text-ink">
+                <h3 key={i} className="mt-8 text-[15px] font-bold text-ink">
                   {b.x}
                 </h3>
               ) : (
-                <h2 key={i} className="mt-10 font-display text-lg font-bold text-ink">
+                <h2 key={i} className="mt-10 text-lg font-bold text-ink">
                   {b.x}
                 </h2>
               );

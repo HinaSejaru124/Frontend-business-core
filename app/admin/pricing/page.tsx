@@ -181,7 +181,7 @@ export default function AdminPricing() {
   if (err) return <LoadError>Impossible de charger la tarification.</LoadError>;
   if (!drafts)
     return (
-      <div className="rounded-xl border border-line bg-white p-6">
+      <div className="rounded-xl border border-line bg-surface p-6">
         <LoadingBlock lines={4} />
       </div>
     );
@@ -210,14 +210,14 @@ export default function AdminPricing() {
           const info = msg[d.code];
           const dirty = modifie(d);
           return (
-            <section key={d.code} className={cn("flex flex-col rounded-xl border bg-white shadow-card", acc.ring)}>
+            <section key={d.code} className={cn("flex flex-col rounded-xl border bg-surface", acc.ring)}>
               <header className="flex items-center justify-between gap-2 border-b border-line px-5 py-3.5">
                 <div className="min-w-0">
                   <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wide", acc.badge)}>{d.code}</span>
                   {d.libelle.trim() && <div className="mt-1 truncate text-[13px] font-semibold text-ink">{d.libelle.trim()}</div>}
                 </div>
                 <div className="flex items-center gap-2">
-                  {dirty && <span className="text-[11px] font-medium text-[#B45309]">● non enregistré</span>}
+                  {dirty && <span className="text-[11px] font-medium text-warn">● non enregistré</span>}
                   <button
                     onClick={() => { setSuppErr(null); setASupprimer(d); }}
                     title="Supprimer ce forfait"
@@ -355,8 +355,8 @@ export default function AdminPricing() {
 
       {/* Modale de confirmation de suppression */}
       {aSupprimer && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" onClick={() => !suppBusy && setASupprimer(null)}>
-          <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-glow" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 grid place-items-center bg-night/50 p-4" onClick={() => !suppBusy && setASupprimer(null)}>
+          <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3">
               <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-danger text-white shadow-sm [&_svg]:h-5 [&_svg]:w-5 [&_svg]:stroke-2">
                 <IconTrash />
@@ -386,8 +386,8 @@ export default function AdminPricing() {
 
       {/* Modale de création d'un forfait */}
       {nouveau && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" onClick={() => !creerBusy && setNouveau(null)}>
-          <div className="w-full max-w-lg rounded-2xl border border-line bg-white p-6 shadow-glow" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 grid place-items-center bg-night/50 p-4" onClick={() => !creerBusy && setNouveau(null)}>
+          <div className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3">
               <span className="grid h-10 w-10 flex-none place-items-center rounded-lg bg-brand text-white shadow-sm [&_svg]:h-5 [&_svg]:w-5 [&_svg]:stroke-2">
                 <IconPlus />

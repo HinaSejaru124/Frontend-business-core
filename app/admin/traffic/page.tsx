@@ -15,6 +15,7 @@ import { LoadingBlock } from "@/components/Feedback";
 import LineChart from "@/components/LineChart";
 import { Panel, EmptyLine, LoadError, nf } from "@/components/admin-kit";
 import { IconActivity, IconShield, IconWallet, IconSearch, IconRefresh } from "@/components/icons";
+import { pourcent } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 const PERIODES: { v: "1h" | "24h" | "7j" | "30j"; l: string }[] = [
@@ -50,7 +51,7 @@ export default function AdminTraffic() {
 
   const [f, setF] = // Demarre sur la consommation facturable : c'est la grandeur qui fait foi (et celle que
   // voient les developpeurs). Le filtre reste modifiable pour inspecter tout le trafic.
-  useState<Filtres>({ dev: "", app: "BC", cat: "BC", statut: "", periode: "24h", q: "" });
+  useState<Filtres>({ dev: "", app: "", cat: "BC", statut: "", periode: "24h", q: "" });
   const [page, setPage] = useState(0);
   const [rows, setRows] = useState<AdminTraficRow[] | null>(null);
   const [total, setTotal] = useState(0);
@@ -132,7 +133,7 @@ export default function AdminTraffic() {
   if (errInit) return <LoadError>Impossible de charger le trafic de la plateforme.</LoadError>;
   if (!ov || !stats)
     return (
-      <div className="rounded-xl border border-line bg-white p-6">
+      <div className="rounded-xl border border-line bg-surface p-6">
         <LoadingBlock lines={4} />
       </div>
     );
@@ -156,7 +157,7 @@ export default function AdminTraffic() {
         </label>
         <button
           onClick={() => charger()}
-          className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-white px-3.5 text-[13px] font-medium text-body hover:bg-subtle"
+          className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-[13px] font-medium text-body hover:bg-subtle"
         >
           <IconRefresh className={chargeTable ? "h-4 w-4 animate-spin" : "h-4 w-4"} /> Actualiser
         </button>
@@ -164,8 +165,8 @@ export default function AdminTraffic() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <MiniStat label="Résultats (filtres actuels)" value={nf(total)} accent="brand" icon={<IconActivity />} />
-        <MiniStat label="Taux d'erreur (mois)" value={`${stats.pctErreurs.toFixed(2)} %`} accent={stats.pctErreurs > 1 ? "danger" : "ok"} icon={<IconShield />} />
-        <MiniStat label="Part facturable (mois)" value={`${stats.pctFacturables.toFixed(1)} %`} accent="ok" icon={<IconWallet />} />
+        <MiniStat label="Taux d'erreur (mois)" value={pourcent(stats.pctErreurs / 100, 2)} accent={stats.pctErreurs > 1 ? "danger" : "ok"} icon={<IconShield />} />
+        <MiniStat label="Part facturable (mois)" value={pourcent(stats.pctFacturables / 100)} accent="ok" icon={<IconWallet />} />
       </div>
 
       {/* Filtres + tableau live */}
@@ -177,7 +178,7 @@ export default function AdminTraffic() {
               value={f.q}
               onChange={(e) => maj({ q: e.target.value })}
               placeholder="Rechercher un endpoint…"
-              className="h-9 w-full rounded-lg border border-line bg-white pl-9 pr-3 text-[13px] text-body outline-none focus:border-brand"
+              className="h-9 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-[13px] text-body outline-none focus:border-brand"
             />
           </div>
           <Sel value={f.dev} onChange={(v) => setF((x) => ({ ...x, dev: v, app: "" }))}>
@@ -254,7 +255,7 @@ export default function AdminTraffic() {
                     <td className="px-4 py-3">
                       {r.facturable ? <span className="text-[12px] font-medium text-ok-strong">Oui</span> : <span className="text-[12px] text-muted">Non</span>}
                     </td>
-                    <td className={cn("px-4 py-3 text-right font-mono tabular-nums", r.dureeMs > 1000 ? "text-[#B45309]" : "text-body")}>{nf(r.dureeMs)} ms</td>
+                    <td className={cn("px-4 py-3 text-right font-mono tabular-nums", r.dureeMs > 1000 ? "text-warn" : "text-body")}>{nf(r.dureeMs)} ms</td>
                     <td className="px-4 py-3 text-right text-[12px] text-muted">{horoFr(r.creeLe)}</td>
                   </tr>
                 );
@@ -288,7 +289,7 @@ export default function AdminTraffic() {
       </Panel>
 
       {/* Légende des 2 buckets */}
-      <div className="flex flex-wrap gap-x-6 gap-y-2 rounded-xl border border-line bg-white px-5 py-4 text-[12.5px]">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 rounded-xl border border-line bg-surface px-5 py-4 text-[12.5px]">
         <span className="flex items-center gap-2">
           <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand">API Business Core</span>
           <span className="text-muted">Requêtes facturées à l&apos;usage (clé API).</span>
@@ -309,7 +310,7 @@ function MiniStat({ label, value, icon, accent }: { label: string; value: string
     danger: "bg-danger text-white",
   };
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-line bg-white p-4 shadow-card">
+    <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4">
       <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-lg shadow-sm [&_svg]:h-5 [&_svg]:w-5 [&_svg]:stroke-[2]", tints[accent])}>{icon}</span>
       <div>
         <div className="text-[12.5px] text-muted">{label}</div>
@@ -325,7 +326,7 @@ function Sel({ value, onChange, children }: { value: string; onChange: (v: strin
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 appearance-none rounded-lg border border-line bg-white pl-3 pr-8 text-[13px] text-body outline-none focus:border-brand"
+        className="h-9 appearance-none rounded-lg border border-line bg-surface pl-3 pr-8 text-[13px] text-body outline-none focus:border-brand"
       >
         {children}
       </select>

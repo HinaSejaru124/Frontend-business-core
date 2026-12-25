@@ -29,16 +29,19 @@ function fmt(n: number): string {
  */
 export default function UpgradeModal({
   planActuel,
+  choix = null,
   onClose,
   onChanged,
 }: {
   planActuel: string | null;
+  /** Forfait déjà choisi : la fenêtre s'ouvre sur son paiement. */
+  choix?: Plan | null;
   onClose: () => void;
   onChanged: () => void;
 }) {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selection, setSelection] = useState<Plan | null>(null);
+  const [selection, setSelection] = useState<Plan | null>(choix);
   const [numero, setNumero] = useState("");
   const [numeroErr, setNumeroErr] = useState<string | null>(null);
   const [mode, setMode] = useState<ModePaiement>("MOBILE_MONEY");
@@ -121,14 +124,17 @@ export default function UpgradeModal({
   const modal = (
     <div
       className={cn(
-        "fixed inset-0 z-[200] grid place-items-center bg-ink/60 p-4 backdrop-blur-md transition-opacity duration-200 ease-out",
+        "fixed inset-0 z-[200] grid place-items-center bg-night/50 p-4 transition-opacity duration-200 ease-out",
         visible ? "opacity-100" : "opacity-0"
       )}
       onClick={fermer}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titre-forfait"
         className={cn(
-          "max-h-[calc(100vh-2rem)] w-full max-w-3xl overflow-y-auto border border-line bg-white p-6 shadow-glow transition-all duration-220 ease-out md:p-8",
+          "max-h-[calc(100vh-2rem)] w-full max-w-3xl overflow-y-auto border border-line bg-surface p-6 transition-all duration-220 ease-out md:p-8",
           visible ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-[0.97] opacity-0"
         )}
         onClick={(e) => e.stopPropagation()}
@@ -136,7 +142,7 @@ export default function UpgradeModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-brand">Facturation</div>
-            <h2 className="mt-1.5 font-display text-2xl font-bold text-ink">
+            <h2 id="titre-forfait" className="mt-1.5 text-2xl font-bold text-ink">
               {selection ? "Confirmer le changement" : "Choisir un plan"}
             </h2>
           </div>
@@ -185,14 +191,14 @@ export default function UpgradeModal({
         {/* Étape 2 — confirmation honnête (pas de faux formulaire de carte) */}
         {selection && (
           <div className="mt-6">
-            <div className="border border-line bg-subtle p-5">
+            <div className="rounded-xl border border-line bg-subtle p-5">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-muted">Nouveau plan</div>
-                  <div className="mt-1 font-display text-xl font-bold text-ink">{selection.code}</div>
+                  <div className="mt-1 text-xl font-bold text-ink">{selection.code}</div>
                 </div>
                 <div className="text-right">
-                  <div className="font-display text-lg font-bold text-ink">
+                  <div className="text-lg font-bold text-ink">
                     {selection.illimite ? "Illimité" : `${fmt(selection.quotaMensuel)} req/mois`}
                   </div>
                   <div className="text-xs text-muted">
@@ -231,7 +237,7 @@ export default function UpgradeModal({
                         "rounded-xl border px-3 py-2.5 text-left transition-colors",
                         mode === m.id
                           ? "border-brand bg-tint"
-                          : "border-line bg-white hover:border-brand/50"
+                          : "border-line bg-surface hover:border-brand/50"
                       )}
                     >
                       <span className="block text-[13px] font-semibold text-ink">{m.titre}</span>
@@ -242,16 +248,17 @@ export default function UpgradeModal({
 
                 {mode === "MOBILE_MONEY" ? (
                   <div className="mt-4">
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted">
+                    <label htmlFor="numero-payeur" className="block text-xs font-semibold uppercase tracking-wider text-muted">
                       Numéro mobile money
                     </label>
                     <input
+                      id="numero-payeur"
                       type="tel"
                       inputMode="numeric"
                       value={numero}
                       onChange={(e) => setNumero(e.target.value.replace(/\D/g, "").slice(0, 9))}
                       placeholder="692162333"
-                      className="mt-1.5 w-full border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+                      className="mt-1.5 w-full border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-brand"
                     />
                     {numeroErr && <div className="mt-2 text-xs text-danger">{numeroErr}</div>}
                   </div>
@@ -269,7 +276,7 @@ export default function UpgradeModal({
             </div>
 
             <div className="mt-5 flex gap-3">
-              <Button variant="secondary" className="flex-1" onClick={() => setSelection(null)} disabled={enCours}>
+              <Button variant="secondary" className="flex-1" onClick={() => (choix ? fermer() : setSelection(null))} disabled={enCours}>
                 Retour
               </Button>
               <Button className="flex-1" onClick={confirmer} disabled={enCours}>

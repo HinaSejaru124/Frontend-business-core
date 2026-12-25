@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Logo from "@/components/Logo";
 import Field from "@/components/Field";
 import { Button } from "@/components/Button";
@@ -22,10 +22,11 @@ import {
  *   choisit une, qui devient son entreprise pour toujours (modifiable ensuite depuis cet écran).
  * - NOM_REQUIS : aucune organisation existante → il nomme son entreprise, une organisation kernel neuve
  *   est provisionnée (actor → org → approbation → services → agence).
- * - DEFINIE : déjà fixée — cet écran n'est atteint dans ce cas que via « changer d'entreprise ».
+ * - DEFINIE : déjà fixée ; on arrive ici depuis le nom de l'entreprise en haut du menu, pour en changer.
  */
 export default function EnterprisePage() {
   const router = useRouter();
+  const pathname = usePathname();
   const params = useSearchParams();
   const { profil, refresh } = useAuth();
   const changement = params.get("change") === "1";
@@ -38,10 +39,10 @@ export default function EnterprisePage() {
 
   const charger = useCallback(() => {
     setErreurChargement(null);
-    getEnterpriseStatus()
+    getEnterpriseStatus(changement)
       .then(setStatut)
       .catch((e) => setErreurChargement(e instanceof ApiError ? e.detail || e.title : "Chargement impossible."));
-  }, []);
+  }, [changement]);
 
   useEffect(charger, [charger]);
 
@@ -50,11 +51,11 @@ export default function EnterprisePage() {
     router.push("/console");
   }
 
-  async function choisir(organizationId: string, nomOrg: string) {
+  async function choisir(organizationId: string) {
     setBusy(organizationId);
     setErreur(null);
     try {
-      await selectEnterprise(organizationId, nomOrg);
+      await selectEnterprise(organizationId);
       await apresSucces();
     } catch (e) {
       setErreur(e instanceof ApiError ? e.detail || e.title : "Sélection impossible.");
@@ -90,37 +91,41 @@ export default function EnterprisePage() {
         )}
 
         {!statut && !erreurChargement && (
-          <div className="border border-line bg-white p-6"><LoadingBlock lines={3} /></div>
+          <div className="rounded-xl border border-line bg-surface p-6"><LoadingBlock lines={3} /></div>
         )}
 
         {statut && (
-          <div className="border border-line bg-white p-7">
+          <div className="rounded-xl border border-line bg-surface p-7">
             <div className="text-center">
               <div className="text-[12px] font-semibold uppercase tracking-wider text-brand">
-                {changement ? "Changer d'entreprise" : "Bienvenue sur Business Core"}
+                Espace développeur
               </div>
-              <h1 className="mt-2 font-display text-2xl font-bold text-ink">
+              <h1 className="mt-2 text-2xl font-bold text-ink">
                 {dejaDefinie && !changement
-                  ? "Votre entreprise"
+                  ? "Votre entreprise de développement"
                   : "Pour quelle entreprise développez-vous ?"}
               </h1>
               <p className="mt-2 text-sm text-muted">
                 {dejaDefinie
-                  ? "Vous pouvez la modifier ci-dessous — vos applications existantes ne sont pas affectées."
+                  ? "Vos applications y sont créées. En changer n'affecte pas celles qui existent déjà."
                   : "Vos applications (logiciels) seront créées au sein de cette entreprise."}
               </p>
             </div>
 
             {dejaDefinie && (
-              <div className="mt-6 flex items-center justify-between gap-3 border border-line bg-subtle p-4">
+              <div className="mt-6 flex items-center justify-between gap-3 rounded-lg border border-line bg-subtle p-4">
                 <div>
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">Entreprise actuelle</div>
-                  <div className="mt-0.5 font-display text-base font-semibold text-ink">{profil?.entrepriseNom ?? statut.nom}</div>
+                  <div className="mt-0.5 text-base font-semibold text-ink">{profil?.entrepriseNom ?? statut.nom}</div>
                 </div>
+              </div>
+            )}
+
+            {dejaDefinie && (
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Button onClick={() => router.push("/console")}>Retour à la console</Button>
                 {!changement && (
-                  <Button variant="secondary" size="sm" onClick={() => router.push("/console")}>
-                    Continuer →
-                  </Button>
+                  <Button variant="secondary" onClick={() => router.push(`${pathname}?change=1`)}>Changer d&apos;entreprise</Button>
                 )}
               </div>
             )}
@@ -135,9 +140,9 @@ export default function EnterprisePage() {
                     <li key={o.organizationId}>
                       <button
                         type="button"
-                        onClick={() => void choisir(o.organizationId, o.nom)}
+                        onClick={() => void choisir(o.organizationId)}
                         disabled={busy !== null}
-                        className="flex w-full items-center justify-between gap-3 border border-line bg-white px-4 py-3 text-left text-sm transition-colors hover:border-brand hover:bg-tint disabled:opacity-50"
+                        className="flex w-full items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-left text-sm transition-colors hover:border-brand hover:bg-tint disabled:opacity-50"
                       >
                         <span>
                           <span className="block font-medium text-ink">{o.nom}</span>
@@ -159,7 +164,7 @@ export default function EnterprisePage() {
                   {statut.options.length > 0 ? "…ou créer une nouvelle entreprise" : "Nom de votre entreprise"}
                 </div>
                 <Field
-                  label=""
+                  label="Nom de l'entreprise"
                   id="entreprise-nom"
                   placeholder="ex. Techfast Technologies"
                   value={nom}

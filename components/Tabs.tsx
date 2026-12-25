@@ -40,10 +40,15 @@ export default function Tabs({
 
   return (
     <div>
-      <div className="flex gap-1 overflow-x-auto border-b border-line">
+      <div role="tablist" className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line">
         {items.map((o) => (
           <button
             key={o.id}
+            type="button"
+            role="tab"
+            id={`onglet-${o.id}`}
+            aria-selected={actif === o.id}
+            aria-controls="onglet-contenu"
             onClick={() => selectionner(o.id)}
             className={cn(
               "relative whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition-colors",
@@ -55,7 +60,7 @@ export default function Tabs({
           </button>
         ))}
       </div>
-      <div className="mt-6">{courant?.content}</div>
+      <div role="tabpanel" id="onglet-contenu" aria-labelledby={`onglet-${courant?.id}`} className="mt-6">{courant?.content}</div>
     </div>
   );
 }

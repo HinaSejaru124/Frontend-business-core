@@ -1,39 +1,19 @@
+import { BASE, SESSION_FINIE, clearToken, getToken } from "@/lib/session";
 
 /**
  * Client d'appel à l'API Business Core.
- * Base URL via NEXT_PUBLIC_API_BASE_URL. Auth = JWT kernel (login) rejoué en `Authorization: Bearer`.
+ * Auth = JWT du kernel obtenu par la connexion à BusinessBook, rejoué en `Authorization: Bearer`.
  * Erreurs au format RFC 7807 (application/problem+json). AUCUN endpoint inventé — cf. lib/endpoints.ts.
  */
 
-// Défaut = 8081 (port réel du backend Business Core ; 8080 était l'ancien port, source de 404 quand
-// NEXT_PUBLIC_API_BASE_URL n'est pas chargé). .env.local le surcharge normalement.
-export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080").replace(/\/+$/, "");
+/** Appels de la console : par le site, qui les transmet au moteur (cf. next.config.mjs). */
+const MOTEUR = `${BASE}/moteur`;
 
-const TOKEN_KEY = "bc_access_token";
-const PRINCIPAL_KEY = "bc_principal";
+/** Adresse publique de l'API, montrée aux développeurs dans les exemples. */
+export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081").replace(/\/+$/, "");
 
-export function getToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(TOKEN_KEY);
-}
-export function setToken(token: string): void {
-  if (typeof window !== "undefined") window.localStorage.setItem(TOKEN_KEY, token);
-}
-export function clearToken(): void {
-  if (typeof window !== "undefined") {
-    window.localStorage.removeItem(TOKEN_KEY);
-    window.localStorage.removeItem(PRINCIPAL_KEY);
-  }
-}
-
-/** E-mail utilisé au login (identité affichée dans l'UI — jamais inventée). */
-export function getPrincipal(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(PRINCIPAL_KEY);
-}
-function setPrincipal(principal: string): void {
-  if (typeof window !== "undefined") window.localStorage.setItem(PRINCIPAL_KEY, principal);
-}
+/** Une donnée lue sur le moteur, et où en est sa lecture. */
+export type Charge<T> = { state: "loading" | "error" | "ok"; data: T };
 
 export class ApiError extends Error {
   status: number;
@@ -48,16 +28,17 @@ export class ApiError extends Error {
 }
 
 async function toError(res: Response): Promise<ApiError> {
-  let title = res.statusText || "Erreur";
-  let detail: string | undefined;
   try {
     const data = await res.json();
-    title = data.title || title;
-    detail = data.detail;
+    return new ApiError(res.status, data.title || res.statusText || "Erreur", data.detail);
   } catch {
-    /* corps non-JSON */
+    // Pas de corps lisible : c'est le site qui répond à la place d'un moteur arrêté
+    return res.status >= 500 ? injoignable(res.status) : new ApiError(res.status, res.statusText || "Erreur");
   }
-  return new ApiError(res.status, title, detail);
+}
+
+function injoignable(status: number): ApiError {
+  return new ApiError(status, "Business Core ne répond pas", "Business Core ne répond pas pour le moment. Réessayez dans quelques minutes.");
 }
 
 export async function apiFetch<T>(
@@ -71,12 +52,15 @@ export async function apiFetch<T>(
     const token = getToken();
     if (token) h.set("Authorization", `Bearer ${token}`);
   }
-  const res = await fetch(`${API_BASE}${path}`, { ...rest, body, headers: h });
+  let res: Response;
+  try {
+    res = await fetch(`${MOTEUR}${path}`, { ...rest, body, headers: h, cache: "no-store" });
+  } catch {
+    throw injoignable(0);
+  }
   if (res.status === 401 && auth) {
     clearToken();
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("bc:session-expired"));
-    }
+    window.dispatchEvent(new Event(SESSION_FINIE));
   }
   if (!res.ok) throw await toError(res);
   if (res.status === 204) return undefined as T;
@@ -86,23 +70,9 @@ export async function apiFetch<T>(
 
 // ─── Types alignés sur le backend ─────────────────────────────────────────
 
-export type Organisation = {
-  organizationId: string;
-  organizationCode: string;
-  displayName: string;
-  services: string[];
-};
-
-export type LoginResult = {
-  accessToken: string;
-  tokenType?: string;
-  expiresInSeconds: number;
-  authorities: string[];
-  organisations: Organisation[];
-  owner: boolean;
-};
-
 export type Me = {
+  /** Administre la plateforme : espace /admin. */
+  admin: boolean;
   tenantId: string;
   actorId: string | null;
   permissions: string[];
@@ -115,58 +85,9 @@ export type Me = {
   entrepriseNom: string | null;
 };
 
-// ─── Appels auth ──────────────────────────────────────────────────────────
-
-/** POST /v1/auth/login — connexion (public). Stocke le token + l'identité en cas de succès. */
-export async function login(principal: string, password: string): Promise<LoginResult> {
-  const result = await apiFetch<LoginResult>("/v1/auth/login", {
-    method: "POST",
-    auth: false,
-    body: JSON.stringify({ principal, password }),
-  });
-  setToken(result.accessToken);
-  setPrincipal(principal);
-  return result;
-}
-
 /** GET /v1/auth/me — profil courant (Bearer). */
 export function me(): Promise<Me> {
   return apiFetch<Me>("/v1/auth/me");
-}
-
-export function logout(): void {
-  clearToken();
-}
-
-// ─── Inscription développeur ──────────────────────────────────────────────
-// POST /v1/registration crée le compte kernel + compte développeur local.
-// Aucune clé API n'est émise : le développeur se connecte, crée une entreprise,
-// puis génère une clé scopée à cette entreprise.
-
-export type InscriptionResponse = {
-  plan: string;
-  message: string;
-  /** Adresse @yowyob.com à utiliser pour se connecter — l'e-mail personnel ne le permet pas. */
-  identifiantConnexion?: string | null;
-};
-
-/** POST /v1/registration — crée un compte développeur (public). `entreprise` deviendra son organisation
- *  kernel unique (thème « Entreprise ») — provisionnée au premier appel authentifié après connexion.
- *
- *  Aucun plan n'est transmis : le backend force le plan gratuit pour tout nouveau compte. Un plan payant
- *  s'obtient uniquement via upgradePlan() + paiement confirmé. */
-export function registerDeveloper(
-  firstName: string,
-  lastName: string,
-  email: string,
-  password: string,
-  entreprise: string
-): Promise<InscriptionResponse> {
-  return apiFetch<InscriptionResponse>("/v1/registration", {
-    method: "POST",
-    auth: false,
-    body: JSON.stringify({ firstName, lastName, email, password, entreprise }),
-  });
 }
 
 // ─── Entreprise du développeur (une seule, = organisation kernel) ──────────
@@ -183,16 +104,17 @@ export type EnterpriseStatus = {
   options: EnterpriseOption[];
 };
 
-/** GET /v1/enterprise/status — état de l'entreprise du développeur courant (Bearer). */
-export function getEnterpriseStatus(): Promise<EnterpriseStatus> {
-  return apiFetch<EnterpriseStatus>("/v1/enterprise/status");
+/** GET /v1/enterprise/status — état de l'entreprise du développeur courant (Bearer).
+ *  `pourChanger` : liste aussi ses autres organisations quand une entreprise est déjà fixée. */
+export function getEnterpriseStatus(pourChanger = false): Promise<EnterpriseStatus> {
+  return apiFetch<EnterpriseStatus>(`/v1/enterprise/status${pourChanger ? "?pourChanger=true" : ""}`);
 }
 
-/** POST /v1/enterprise/select — rattache une organisation kernel déjà possédée (développeur existant). */
-export function selectEnterprise(organizationId: string, nom: string): Promise<EnterpriseStatus> {
+/** POST /v1/enterprise/select — rattache une organisation kernel déjà possédée (403 sinon). */
+export function selectEnterprise(organizationId: string): Promise<EnterpriseStatus> {
   return apiFetch<EnterpriseStatus>("/v1/enterprise/select", {
     method: "POST",
-    body: JSON.stringify({ organizationId, nom }),
+    body: JSON.stringify({ organizationId }),
   });
 }
 
@@ -322,9 +244,11 @@ export type Plan = {
   applicationsIllimitees?: boolean;
 };
 
-/** GET /v1/plans — catalogue des plans (public). */
-export function getPlans(): Promise<Plan[]> {
-  return apiFetch<Plan[]>("/v1/plans", { auth: false });
+/** GET /v1/plans — catalogue public des forfaits, du gratuit au plus cher ; ceux sans prix à la fin. */
+export async function getPlans(): Promise<Plan[]> {
+  const rang = (p: Plan) => (p.code === "FREE" ? -1 : p.prixMensuel || Infinity);
+  const plans = await apiFetch<Plan[]>("/v1/plans", { auth: false });
+  return plans.sort((a, b) => (rang(a) === rang(b) ? a.code.localeCompare(b.code) : rang(a) - rang(b)));
 }
 
 export type UpgradeResult = {
@@ -763,7 +687,8 @@ export type DefinitionOperation = {
   etapes: EtapeOperationInput[];
 };
 
-/** POST .../versions/{n}/operations — déclare une opération immédiate (differe toujours false ici). */
+/** POST .../versions/{n}/operations — déclare une opération immédiate (differe toujours false ici).
+ *  `roleDeclencheur` vide : l'application décide elle-même qui peut la lancer. */
 export function createOperation(
   typeId: string,
   numero: number,
@@ -776,9 +701,14 @@ export function createOperation(
     `/v1/business-types/${encodeURIComponent(typeId)}/versions/${numero}/operations`,
     {
       method: "POST",
-      body: JSON.stringify({ nom, roleDeclencheur, declencheurRegles, differe: false, etapes }),
+      body: JSON.stringify({ nom, roleDeclencheur: roleDeclencheur || null, declencheurRegles, differe: false, etapes }),
     }
   );
+}
+
+/** GET .../versions/{n}/operations — opérations déclarées sur une version. */
+export function listOperationsForVersion(typeId: string, numero: number): Promise<DefinitionOperation[]> {
+  return apiFetch<DefinitionOperation[]>(`/v1/business-types/${encodeURIComponent(typeId)}/versions/${numero}/operations`);
 }
 
 /** GET /v1/applications/{businessId}/operations — opérations de la version épinglée (lecture seule ici :
@@ -1413,7 +1343,3 @@ export function adminChangeDeveloperPlan(id: string, plan: string): Promise<void
   });
 }
 
-/** DELETE /v1/admin/developers/{id} — supprime un développeur (refusé s'il reste des clés actives). */
-export function adminDeleteDeveloper(id: string): Promise<void> {
-  return apiFetch<void>(`/v1/admin/developers/${encodeURIComponent(id)}`, { method: "DELETE" });
-}

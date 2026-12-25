@@ -52,7 +52,7 @@ function ChampUrl({
         placeholder="https://mon-app.example.com/…"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`h-11 w-full border bg-white px-3 text-sm outline-none focus:border-brand ${invalide ? "border-danger" : "border-line"}`}
+        className={`h-11 w-full border bg-surface px-3 text-sm outline-none focus:border-brand ${invalide ? "border-danger" : "border-line"}`}
       />
       {invalide && <span className="mt-1 block text-[12px] text-danger">URL invalide (attendu : http(s)://…).</span>}
     </label>
@@ -159,8 +159,7 @@ export default function NouvelleApplicationPage() {
       <Link href="/console/applications" className="text-sm text-muted hover:text-ink">← Applications</Link>
 
       <div className="mt-4 border-b border-line pb-6">
-        <div className="text-[12px] font-semibold uppercase tracking-wider text-brand">Portail développeur</div>
-        <h1 className="mt-2 font-display text-3xl font-bold text-ink">Nouvelle application</h1>
+        <h1 className="text-2xl font-bold text-ink">Nouvelle application</h1>
         <p className="mt-1 text-sm text-muted">
           Renseignez ici toute la configuration initiale. Les URLs forment le <strong>contrat</strong> entre
           votre application et l&apos;API — vous pourrez les ajuster ensuite dans la fiche.
@@ -180,7 +179,7 @@ export default function NouvelleApplicationPage() {
       {!profil?.owner && (
         <div className="mt-6">
           <Banner variant="info">
-            Pour créer une application, vous devez être <strong>OWNER</strong> de votre tenant.
+            Votre compte ne peut pas créer d&apos;application. Demandez à l&apos;administrateur de vous donner le rôle de propriétaire, puis reconnectez-vous.
           </Banner>
         </div>
       )}
@@ -199,8 +198,8 @@ export default function NouvelleApplicationPage() {
       {profil?.owner && typesPublies.length > 0 && (
         <form onSubmit={(e) => void onSubmit(e)} className="mt-8 space-y-8">
           {/* Section 1 — Infos générales */}
-          <fieldset className="space-y-4 border border-line bg-white p-5">
-            <legend className="px-1 font-display text-sm font-semibold text-ink">Informations générales</legend>
+          <fieldset className="space-y-4 rounded-xl border border-line bg-surface p-5">
+            <legend className="px-1 text-sm font-semibold text-ink">Informations générales</legend>
 
             <label className="block">
               <span className="mb-1 block text-[13px] font-medium text-ink">Type métier</span>
@@ -209,7 +208,7 @@ export default function NouvelleApplicationPage() {
                 value={typeId}
                 onChange={(e) => setTypeId(e.target.value)}
                 required
-                className="h-11 w-full border border-line bg-white px-3 text-sm outline-none focus:border-brand"
+                className="h-11 w-full border border-line bg-surface px-3 text-sm outline-none focus:border-brand"
               >
                 <option value="">Sélectionner un type publié…</option>
                 {typesPublies.map((t) => (
@@ -227,7 +226,7 @@ export default function NouvelleApplicationPage() {
                   onChange={(e) => setVersionNumber(e.target.value)}
                   required
                   disabled={loadingVersions}
-                  className="h-11 w-full border border-line bg-white px-3 text-sm outline-none focus:border-brand disabled:bg-subtle"
+                  className="h-11 w-full border border-line bg-surface px-3 text-sm outline-none focus:border-brand disabled:bg-subtle"
                 >
                   {versionsPubliees.map((v) => (
                     <option key={v.id} value={v.numero}>v{v.numero}{v.libelle ? ` — ${v.libelle}` : ""}</option>
@@ -259,14 +258,14 @@ export default function NouvelleApplicationPage() {
                 onChange={(e) => setDescription(e.target.value)}
                 rows={2}
                 placeholder="Vente de médicaments avec ordonnance…"
-                className="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand"
+                className="w-full border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
               />
             </label>
           </fieldset>
 
           {/* Section 2 — Configuration API (contrat) */}
-          <fieldset className="space-y-4 border border-line bg-white p-5">
-            <legend className="px-1 font-display text-sm font-semibold text-ink">Configuration API (contrat)</legend>
+          <fieldset className="space-y-4 rounded-xl border border-line bg-surface p-5">
+            <legend className="px-1 text-sm font-semibold text-ink">Configuration API (contrat)</legend>
             <p className="text-[12px] leading-relaxed text-muted">
               Ces URLs font partie du <strong>contrat</strong> : Business Core y renvoie votre application selon
               l&apos;issue d&apos;un paiement ou d&apos;une opération. Toutes sont optionnelles et modifiables plus tard.

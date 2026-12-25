@@ -206,18 +206,18 @@ function AdminDevelopers() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] text-left">
+          <table className="w-full min-w-[880px] text-left">
             <thead>
               <tr className="border-b border-line text-[11.5px] uppercase tracking-wide text-muted">
-                <th className="px-4 py-3 font-medium">Développeur</th>
-                <th className="px-4 py-3 font-medium">Forfait</th>
-                <th className="px-4 py-3 font-medium">Statut</th>
-                <th className="px-4 py-3 font-medium">Inscrit le</th>
-                <th className="px-4 py-3 text-right font-medium">Applications</th>
-                <th className="px-4 py-3 text-right font-medium">Clés actives</th>
-                <th className="px-4 py-3 font-medium">Consommation</th>
-                <th className="px-4 py-3 text-right font-medium">Erreurs (mois)</th>
-                <th className="sticky right-0 bg-surface px-4 py-3 text-right font-medium"><span className="sr-only">Action</span></th>
+                <th className="px-3 py-3 font-medium">Développeur</th>
+                <th className="px-3 py-3 font-medium">Forfait</th>
+                <th className="px-3 py-3 font-medium">Statut</th>
+                <th className="px-3 py-3 font-medium">Inscrit le</th>
+                <th className="px-3 py-3 text-right font-medium">Applications</th>
+                <th className="px-3 py-3 text-right font-medium">Clés</th>
+                <th className="px-3 py-3 font-medium">Consommation</th>
+                <th className="px-3 py-3 text-right font-medium" title="Part des requêtes du mois en erreur">Erreurs</th>
+                <th className="sticky right-0 bg-surface px-3 py-3 text-right font-medium"><span className="sr-only">Action</span></th>
               </tr>
             </thead>
             <tbody>
@@ -232,7 +232,7 @@ function AdminDevelopers() {
                 const errPct = x.consoMois > 0 ? (x.nbErreursMois / x.consoMois) * 100 : 0;
                 return (
                   <tr key={x.id} className="border-b border-line/70 text-[13px] last:border-0 hover:bg-subtle/50">
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <div className="flex items-center gap-2.5">
                         <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-tint font-mono text-[12px] font-bold text-brand">
                           {x.email.charAt(0).toUpperCase()}
@@ -243,16 +243,16 @@ function AdminDevelopers() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3"><PlanBadge plan={x.plan} /></td>
-                    <td className="px-4 py-3"><StatutBadge status={x.status} /></td>
-                    <td className="px-4 py-3 text-muted">{dateFr(x.createdAt)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums text-body">{nf(x.nbApplications)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums text-body">{nf(x.nbClesActives)}</td>
-                    <td className="px-4 py-3"><ConsoBar pct={x.pctConso} illimite={x.illimite} /></td>
-                    <td className={`px-4 py-3 text-right tabular-nums font-medium ${errPct > 1 ? "text-danger" : "text-ok-strong"}`}>
+                    <td className="px-3 py-3"><PlanBadge plan={x.plan} /></td>
+                    <td className="px-3 py-3"><StatutBadge status={x.status} /></td>
+                    <td className="px-3 py-3 text-muted">{dateFr(x.createdAt)}</td>
+                    <td className="px-3 py-3 text-right tabular-nums text-body">{nf(x.nbApplications)}</td>
+                    <td className="px-3 py-3 text-right tabular-nums text-body">{nf(x.nbClesActives)}</td>
+                    <td className="px-3 py-3"><ConsoBar pct={x.pctConso} illimite={x.illimite} /></td>
+                    <td className={`px-3 py-3 text-right tabular-nums font-medium ${errPct > 1 ? "text-danger" : "text-ok-strong"}`}>
                       {pourcent(errPct / 100)}
                     </td>
-                    <td className="sticky right-0 bg-surface px-4 py-3 text-right">
+                    <td className="sticky right-0 bg-surface px-3 py-3 text-right">
                       <Link
                         href={`/admin/developers/${x.id}`}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-brand-hover"
